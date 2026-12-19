@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,23 +24,93 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background: #ffffff;
-        color: #111111;
+        background: var(--tg-theme-bg-color, #ffffff);
+        color: var(--tg-theme-text-color, #111111);
         font-family: Arial, Helvetica, sans-serif;
       }
 
+      main {
+        width: min(100%, 420px);
+        text-align: center;
+      }
+
       h1 {
-        margin: 0;
+        margin: 0 0 28px;
         font-size: clamp(2rem, 8vw, 3.5rem);
         font-weight: 700;
         letter-spacing: 0.04em;
-        text-align: center;
+      }
+
+      .user-card {
+        padding: 20px;
+        border: 1px solid var(--tg-theme-hint-color, #dddddd);
+        border-radius: 14px;
+        text-align: left;
+      }
+
+      .user-card p {
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+      }
+
+      .label {
+        color: var(--tg-theme-hint-color, #666666);
+      }
+
+      #status {
+        margin-top: 18px;
+        color: var(--tg-theme-hint-color, #666666);
+        font-size: 0.875rem;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>HELLO WORLD</h1>
+      <h1>SORA2</h1>
+      <section class="user-card" aria-label="Dados do usuário">
+        <p><span class="label">Nome:</span> <strong id="name">Carregando...</strong></p>
+        <p><span class="label">Username:</span> <strong id="username">Carregando...</strong></p>
+        <p><span class="label">Telegram ID:</span> <strong id="user-id">Carregando...</strong></p>
+      </section>
+      <p id="status" role="status"></p>
     </main>
+
+    <script>
+      (() => {
+        const nameElement = document.getElementById("name");
+        const usernameElement = document.getElementById("username");
+        const idElement = document.getElementById("user-id");
+        const statusElement = document.getElementById("status");
+        const webApp = window.Telegram?.WebApp;
+
+        if (!webApp) {
+          nameElement.textContent = "Indisponível";
+          usernameElement.textContent = "Indisponível";
+          idElement.textContent = "Indisponível";
+          statusElement.textContent = "Abra este aplicativo pelo Telegram.";
+          return;
+        }
+
+        webApp.ready();
+        webApp.expand();
+
+        const user = webApp.initDataUnsafe?.user;
+
+        if (!user) {
+          nameElement.textContent = "Não identificado";
+          usernameElement.textContent = "Não identificado";
+          idElement.textContent = "Não identificado";
+          statusElement.textContent = "O Telegram não forneceu os dados do usuário nesta abertura.";
+          return;
+        }
+
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        nameElement.textContent = fullName || "Não informado";
+        usernameElement.textContent = user.username ? "@" + user.username : "Não informado";
+        idElement.textContent = String(user.id);
+        statusElement.textContent = "Dados recebidos do Telegram.";
+      })();
+    </script>
   </body>
 </html>
