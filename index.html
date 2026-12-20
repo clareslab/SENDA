@@ -210,6 +210,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       </div>
       <div class="panel"><h3 class="panel-title">Consistência no mês</h3><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
+      <div class="panel"><h3 class="panel-title">Comparativo semanal</h3><div class="stats-grid"><div class="stat"><strong id="currentWeekRate">0%</strong><span>Esta semana</span></div><div class="stat"><strong id="previousWeekRate">0%</strong><span>Semana anterior</span></div></div><p id="weekComparisonNote" class="subtitle" style="margin-top:12px">Comparação até o mesmo dia da semana.</p></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
       
     </section>
@@ -550,6 +551,22 @@ function dayEvolution(date){
  const completed=expected.filter(h=>completedDaily(h,date));
  return {expected:expected.length,completed:completed.length};
 }
+function weekProgress(referenceDate,daysCount){
+ const start=startOfWeek(referenceDate);let expected=0,completed=0;
+ habits.forEach(h=>{
+  if(h.frequency==='weekly'){
+   expected+=h.weeklyGoal;let count=0;
+   for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}
+   completed+=Math.min(h.weeklyGoal,count);
+  }else{
+   for(let i=0;i<daysCount;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    if(isScheduled(h,d)){expected++;if(completedDaily(h,d))completed++}
+   }
+  }
+ });
+ return {expected,completed,rate:expected?Math.round(completed/expected*100):0};
+}
 function renderEvolution(){
  const hm=$('heatmap');hm.innerHTML='';
  const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
@@ -593,6 +610,15 @@ function renderEvolution(){
  });
  $('activeDays').textContent=active;
  $('monthRate').textContent=(monthlyExpected?Math.round(monthlyCompleted/monthlyExpected*100):0)+'%';
+ const elapsedDays=today.getDay()+1;
+ const currentWeek=weekProgress(today,elapsedDays);
+ const previousReference=new Date(today);previousReference.setDate(today.getDate()-7);
+ const previousWeek=weekProgress(previousReference,elapsedDays);
+ $('currentWeekRate').textContent=currentWeek.rate+'%';
+ $('previousWeekRate').textContent=previousWeek.rate+'%';
+ const delta=currentWeek.rate-previousWeek.rate;
+ $('weekComparisonNote').textContent=!currentWeek.expected&&!previousWeek.expected?'Adicione hábitos para acompanhar sua evolução.':delta>0?`Você está ${delta} pontos percentuais acima da semana anterior.`:delta<0?`Você está ${Math.abs(delta)} pontos percentuais abaixo da semana anterior.`:'Seu ritmo está igual ao da semana anterior.';
+
 
  const bars=$('weekBars');bars.innerHTML='';
  for(let i=6;i>=0;i--){
