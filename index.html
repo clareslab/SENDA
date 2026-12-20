@@ -98,6 +98,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .stat strong{display:block;font-size:25px;letter-spacing:-.05em;color:var(--pine)}
 .stat span{font-size:11px;color:var(--muted)}
 .heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.evolution-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.evolution-month-head .panel-title{margin:0}
+.evolution-month-nav{display:flex;align-items:center;gap:8px}
+.evolution-month-nav strong{font-size:11px;color:var(--pine);min-width:76px;text-align:center;text-transform:capitalize}
+.evolution-month-nav button{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--pine);font-size:18px;line-height:1}
+.evolution-month-nav button:disabled{opacity:.35}
+
 .heat{aspect-ratio:1;border-radius:6px;background:#E4E0D7}
 .heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}
 .legend{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);justify-content:flex-end;margin-top:10px}
@@ -219,7 +226,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="stat"><strong id="monthRate">0%</strong><span>Conclusão no mês</span></div>
         <div class="stat"><strong id="activeDays">0</strong><span>Dias com registros</span></div>
       </div>
-      <div class="panel"><h3 class="panel-title">Consistência no mês</h3><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
+      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
       <div class="panel"><h3 class="panel-title">Comparativo semanal</h3><div class="stats-grid"><div class="stat"><strong id="currentWeekRate">0%</strong><span>Esta semana</span></div><div class="stat"><strong id="previousWeekRate">0%</strong><span>Semana anterior</span></div></div><p id="weekComparisonNote" class="subtitle" style="margin-top:12px">Comparação até o mesmo dia da semana.</p></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
@@ -312,6 +319,7 @@ const icons={
 const today=new Date(); today.setHours(0,0,0,0);
 const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let selectedDate=new Date(today);
+let evolutionMonth=new Date(today.getFullYear(),today.getMonth(),1);
 let habits=[];
 let records={};
 let unlockedAchievements=[];
@@ -579,18 +587,21 @@ function weekProgress(referenceDate,daysCount){
  return {expected,completed,rate:expected?Math.round(completed/expected*100):0};
 }
 function renderEvolution(){
+ const monthStart=new Date(evolutionMonth.getFullYear(),evolutionMonth.getMonth(),1);
+ $('evolutionMonthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(monthStart);
+ $('previousEvolutionMonth').disabled=false;
+ $('nextEvolutionMonth').disabled=monthStart.getFullYear()===today.getFullYear()&&monthStart.getMonth()===today.getMonth();
  const hm=$('heatmap');hm.innerHTML='';
- const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
  const offset=(monthStart.getDay()+6)%7;
  for(let i=0;i<offset;i++){
   const x=document.createElement('i');x.className='heat';x.style.visibility='hidden';hm.appendChild(x);
  }
- const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+ const days=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate();
  let active=0,monthlyExpected=0,monthlyCompleted=0;
  const weeklyTotals=new Map();
  for(let n=1;n<=days;n++){
-  const d=new Date(today.getFullYear(),today.getMonth(),n);
-  const inPeriod=n<=today.getDate();
+  const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),n);
+  const inPeriod=d<=today;
   const metrics=dayEvolution(d);
   const ratio=metrics.expected?metrics.completed/metrics.expected:0;
   const x=document.createElement('i');
@@ -651,8 +662,9 @@ function renderEvolution(){
   let expected=0,done=0;
   if(h.frequency==='weekly'){
    const weeks=new Map();
-   for(let n=1;n<=today.getDate();n++){
-    const d=new Date(today.getFullYear(),today.getMonth(),n);
+   for(let n=1;n<=days;n++){
+    const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),n);
+    if(d>today)continue;
     const key=dateKey(startOfWeek(d));
     if(!weeks.has(key))weeks.set(key,{date:startOfWeek(d),count:0});
     if(isExpectedOnDate(h,d))weeks.get(key).count++;
@@ -663,13 +675,14 @@ function renderEvolution(){
     let completed=0;
     for(let i=0;i<7;i++){
      const d=new Date(item.date);d.setDate(item.date.getDate()+i);
-     if(d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()&&d<=today&&completedDaily(h,d))completed++;
+     if(d.getMonth()===monthStart.getMonth()&&d.getFullYear()===monthStart.getFullYear()&&d<=today&&completedDaily(h,d))completed++;
     }
     done+=Math.min(target,completed);
    });
   }else{
-   for(let n=1;n<=today.getDate();n++){
-    const d=new Date(today.getFullYear(),today.getMonth(),n);
+   for(let n=1;n<=days;n++){
+    const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),n);
+    if(d>today)continue;
     if(isScheduled(h,d)){expected++;if(completedDaily(h,d))done++}
    }
   }
@@ -687,6 +700,9 @@ function switchView(name){
  if(name==='settings')renderSettings();
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+$('previousEvolutionMonth').addEventListener('click',()=>{evolutionMonth.setMonth(evolutionMonth.getMonth()-1);renderEvolution()});
+$('nextEvolutionMonth').addEventListener('click',()=>{if(evolutionMonth.getFullYear()===today.getFullYear()&&evolutionMonth.getMonth()===today.getMonth())return;evolutionMonth.setMonth(evolutionMonth.getMonth()+1);renderEvolution()});
+
 function openModal(id=null){
  editingId=id;const h=habits.find(x=>x.id===id);
  $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';
