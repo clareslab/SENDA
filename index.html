@@ -132,10 +132,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .achievement:last-child{border:0;padding-bottom:0}
 .ach-icon{width:43px;height:43px;border-radius:14px;background:#F4E4D5;color:var(--pumpkin);display:grid;place-items:center;flex:none}
 .ach-icon svg{width:21px;height:21px}
-.ach-info{flex:1}
+.ach-info{flex:1;min-width:0}
 .ach-name{font-size:13px;font-weight:800;color:var(--pine)}
 .ach-desc{font-size:11px;color:var(--muted);margin-top:3px}
-.ach-status{font-size:10px;font-weight:800;color:var(--success)}
+.ach-progress{height:5px;background:var(--surface-2);border-radius:9px;overflow:hidden;margin-top:8px}
+.ach-progress-fill{height:100%;background:var(--pumpkin);border-radius:9px}
+.ach-progress-label{font-size:10px;color:var(--muted);margin-top:4px}
+.ach-status{font-size:10px;font-weight:800;color:var(--success);white-space:nowrap}
 .modal-backdrop{position:fixed;inset:0;background:rgba(25,42,34,.38);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
 .calendar-backdrop{align-items:center}
@@ -469,11 +472,18 @@ function renderAchievements(){
  $('pointsTotal').textContent=points;
  $('pointsProgress').style.width=(points%500)/5+'%';
  $('pointsNext').textContent=next+' pontos';
+ const dates=completedHabitDates();
  const list=$('achievementsList');list.innerHTML='';
  achievementDefinitions.forEach(a=>{
   const unlocked=unlockedAchievements.includes(a.id);
+  let progress=null;
+  if(a.id==='first_habit')progress={value:Math.min(dates.length,1),target:1,label:'dia com conclusão'};
+  if(a.id==='seven_days')progress={value:Math.min(dates.length,7),target:7,label:'de 7 dias com conclusão'};
+  if(a.id==='thirty_days')progress={value:Math.min(dates.length,30),target:30,label:'de 30 dias com conclusão'};
   const row=document.createElement('div');row.className='achievement';
-  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.description}</div></div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Conquistado':'Bloqueado'}</div>`;
+  const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.value} ${progress.label}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.value} ${progress.label}</div>`:'';
+  const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
+  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Conquistado':'Bloqueado'}</div>`;
   list.appendChild(row);
  });
 }
