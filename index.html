@@ -56,6 +56,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .habit-list{display:flex;flex-direction:column;gap:9px}
 .habit{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:13px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(30,74,61,.025);transition:border-color .2s}
 .habit.done{border-color:rgba(30,74,61,.22);background:#F4F3EB}
+.habit.just-completed{animation:completePulse .55s ease}
+@keyframes completePulse{0%{transform:scale(1)}45%{transform:scale(1.015);border-color:var(--pumpkin);box-shadow:0 0 0 3px rgba(240,122,43,.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.habit.just-completed{animation:none}}
 .habit.weekly-reached{border-color:rgba(240,122,43,.28)}
 .habit-icon{width:42px;height:42px;border-radius:13px;background:#E5E9DF;color:var(--pine);display:grid;place-items:center;flex:none}
 .habit-icon svg{width:20px;height:20px}
@@ -69,7 +72,10 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .edit-habit:active{background:var(--surface-2)}
 .qty-control{display:flex;align-items:center;gap:5px}
 .qty-control button{width:27px;height:27px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--pine);font-weight:800}
-.qty-value{font-size:11px;font-weight:750;min-width:37px;text-align:center;color:var(--pine)}
+.qty-value{font-size:11px;font-weight:750;min-width:37px;text-align:center;color:var(--pine);font-variant-numeric:tabular-nums}
+.qty-progress{height:4px;margin-top:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.qty-progress span{display:block;height:100%;border-radius:99px;background:var(--pumpkin);transition:width .25s ease}
+.qty-control button:disabled{opacity:.3;cursor:default}
 .check{width:31px;height:31px;border:1.5px solid rgba(30,74,61,.3);border-radius:50%;background:transparent;color:white;display:grid;place-items:center;flex:none;transition:all .18s}
 .check svg{width:16px;height:16px;opacity:0}
 .done .check{background:var(--pine);border-color:var(--pine)}
@@ -351,6 +357,7 @@ function persistState(){
 
 let editingId=null;
 let toastTimer;
+let completionFeedback=null;
 const $=id=>document.getElementById(id);
 const fmtDate=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
 const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).replace('.','');
@@ -485,15 +492,17 @@ function renderToday(){
   const value=getValue(h.id,activeDate);const weekly=h.frequency==='weekly';const count=weekly?weeklyCount(h,activeDate):0;
   const reached=weekly&&count>=h.weeklyGoal;const isDone=completedDaily(h,activeDate);if(isDone)done++;
   const el=document.createElement('article');el.className='habit'+(isDone?' done':'')+(reached?' weekly-reached':'');
+  if(completionFeedback&&completionFeedback.id===h.id&&completionFeedback.date===dateKey(activeDate)){el.classList.add('just-completed');completionFeedback=null;}
   let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`${Math.min(value,h.goal)} de ${h.goal} ${h.unit}`;
+  const quantityProgress=h.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(h.name)}" aria-valuemin="0" aria-valuemax="${h.goal}" aria-valuenow="${Math.min(value,h.goal)}"><span style="width:${Math.min(100,value/h.goal*100)}%"></span></div>`:'';
   if(h.frequency==='specific')meta+=' · Dias definidos';
   const status=reached?'<span class="habit-status">Meta semanal atingida</span>':'';
   let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir">−</button><span class="qty-value">${value} ${h.unit}</span><button type="button" data-qty="1" aria-label="Aumentar">+</button></div>`:'';
   const disabled=reached?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
-  el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button>${controls}<button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
-  el.querySelector('.check').addEventListener('click',()=>{if(reached)return;if(weekly){setValue(h.id,completedDaily(h,activeDate)?0:(h.type==='quantity'?h.goal:1),activeDate)}else if(h.type==='binary'){setValue(h.id,isDone?0:1,activeDate)}else{setValue(h.id,isDone?Math.max(0,h.goal-1):h.goal,activeDate)}renderToday();showToast(weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Registro desfeito':'Hábito concluído')});
-  el.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{setValue(h.id,Math.min(h.goal,Math.max(0,value+Number(btn.dataset.qty))),activeDate);renderToday()}));
+  el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button>${controls}<button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
+  el.querySelector('.check').addEventListener('click',()=>{if(reached)return;const next=isDone?0:(h.type==='quantity'?h.goal:1);setValue(h.id,next,activeDate);if(!isDone)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();showToast(weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Conclusão desfeita':'Hábito concluído')});
+  el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=delta<0?value<=0:value>=h.goal;btn.addEventListener('click',()=>{const next=Math.min(h.goal,Math.max(0,value+delta));setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal)showToast('Meta concluída')})});
   el.querySelector('.edit-habit').addEventListener('click',()=>openModal(h.id));
   list.appendChild(el);
  });
