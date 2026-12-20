@@ -203,7 +203,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .secondary-btn{width:100%;border:1px solid var(--line);border-radius:13px;background:transparent;color:var(--pine);padding:12px;font-size:12px;font-weight:750;margin-top:8px}
 .delete-btn{color:#A34C35}
 .toast{position:fixed;z-index:50;bottom:90px;left:50%;transform:translate(-50%,12px);opacity:0;background:var(--pine);color:var(--sand);border-radius:99px;padding:10px 12px 10px 16px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:12px;pointer-events:none;transition:.2s;white-space:nowrap;max-width:calc(100vw - 28px)}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{border:0;border-radius:99px;background:var(--pumpkin);color:#fff;padding:7px 10px;font-size:11px;font-weight:800}.toast button[hidden]{display:none}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .settings-section{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:16px;margin:14px 0}
 .settings-section h2{font-size:14px;color:var(--pine);margin:0 0 7px}.settings-section p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
 .settings-section .settings-data-note{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px}
@@ -237,7 +237,6 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
  .frequency-days{gap:3px}
  .frequency-days label{font-size:9px}
  .toast{white-space:normal;line-height:1.35}
- .toast button{flex:none}
 }
 @media(max-width:360px){
  .form-row{grid-template-columns:1fr}
@@ -296,7 +295,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="progress-track" id="pointsProgressTrack" role="progressbar" aria-label="Progresso até o próximo marco de pontos" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
       </div>
       <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div id="achievementsList"></div></div>
-      <div class="panel"><h3 class="panel-title">Como funcionam os pontos</h3><p class="subtitle" style="line-height:1.6">Cada hábito concluído vale 10 pontos por dia. Hábitos quantitativos pontuam ao atingir a meta. Nas metas semanais, cada dia cumprido vale 10 pontos. Desfazer um registro remove os pontos correspondentes.</p><p class="subtitle" style="margin-top:9px">A cada 500 pontos, você alcança um novo marco.</p></div>
+      <div class="panel"><h3 class="panel-title">Como funcionam os pontos</h3><p class="subtitle" style="line-height:1.6">Cada hábito concluído vale 10 pontos por dia. Hábitos quantitativos pontuam ao atingir a meta. Nas metas semanais, cada dia cumprido vale 10 pontos. Os pontos refletem os registros válidos.</p><p class="subtitle" style="margin-top:9px">A cada 500 pontos, você alcança um novo marco.</p></div>
       <p class="note">As conquistas valorizam a continuidade, não a perfeição.</p>
     </section>
 
@@ -370,7 +369,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
   </div>
 </div>
 <div class="modal-backdrop calendar-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><section class="calendar-modal"><div class="calendar-month-head"><button id="calendarPrev" type="button" aria-label="Mês anterior">‹</button><strong id="calendarTitle"></strong><button id="calendarNext" type="button" aria-label="Próximo mês">›</button></div><button class="secondary-btn calendar-today-btn" id="calendarToday" type="button">Ir para hoje</button><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend" aria-label="Legenda do calendário"><span><i class="complete"></i>Dia concluído</span><span><i class="partial"></i>Conclusão parcial</span><span><i class="no-planned"></i>Sem hábitos previstos</span></div><button class="secondary-btn" id="calendarClose" type="button">Fechar calendário</button></section></div>
-<div class="toast" id="toast" role="status"><span id="toastMessage"></span><button id="toastUndo" type="button" hidden>Desfazer</button></div>
+<div class="toast" id="toast" role="status"><span id="toastMessage"></span></div>
 <div class="modal-backdrop confirm-backdrop" id="confirmBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><section class="confirm-modal"><h3 id="confirmTitle">Confirmar ação</h3><p id="confirmMessage"></p><div class="confirm-actions"><button class="secondary-btn" id="confirmCancel" type="button">Cancelar</button><button class="danger-confirm" id="confirmAccept" type="button">Confirmar</button></div></section></div>
 
 <script>
@@ -460,7 +459,6 @@ function persistState(){
 
 let editingId=null;
 let toastTimer;
-let toastUndoAction=null;
 let completionFeedback=null;
 let pendingConfirmation=null;
 const $=id=>document.getElementById(id);
@@ -597,9 +595,7 @@ function renderAchievements(){
  });
 }
 
-function showToast(msg,undoAction=null){const t=$('toast'),undo=$('toastUndo');$('toastMessage').textContent=msg;toastUndoAction=undoAction;undo.hidden=!undoAction;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.remove('show');toastUndoAction=null;undo.hidden=true},undoAction?5000:1900)}
-$('toastUndo').addEventListener('click',()=>{const action=toastUndoAction;toastUndoAction=null;clearTimeout(toastTimer);$('toast').classList.remove('show');$('toastUndo').hidden=true;if(action)action()});
-function showCompletionUndo(message,id,date,previous,next){const targetDate=new Date(date);showToast(message,()=>{if(getValue(id,targetDate)!==next){showToast('Este registro já foi alterado');return}setValue(id,previous,targetDate);renderToday();showToast('Conclusão desfeita')})}
+function showToast(msg){const t=$('toast');$('toastMessage').textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900)}
 function dayStatus(date){const {expected,completed}=dayEvolution(date);if(!expected)return 'day-no-planned';if(date>today||!completed)return '';return completed>=expected?'day-complete':'day-partial'}
 function renderDates(){
  const strip=$('dateStrip');strip.innerHTML='';
@@ -660,13 +656,13 @@ function renderToday(){
   const quantityProgress=dayHabit.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(dayHabit.name)}" aria-valuemin="0" aria-valuemax="${dayHabit.goal}" aria-valuenow="${Math.min(value,dayHabit.goal)}"><span style="width:${Math.min(100,value/dayHabit.goal*100)}%"></span></div>`:'';
   const weeklyProgress=weekly?`<div class="weekly-progress" role="progressbar" aria-label="Progresso semanal de ${escapeHtml(dayHabit.name)}" aria-valuemin="0" aria-valuemax="${dayHabit.weeklyGoal}" aria-valuenow="${Math.min(count,dayHabit.weeklyGoal)}"><span style="width:${Math.min(100,count/dayHabit.weeklyGoal*100)}%"></span></div>`:'';
   if(dayHabit.frequency==='specific')meta+=' · Dias definidos';
-  const status=reached?'<span class="habit-status">Meta semanal atingida</span>':isDone?'<span class="habit-status completed">Concluído</span>':'';
+  const status=reached?'<span class="habit-status">Meta semanal atingida</span>':'';
   let controls=dayHabit.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value" aria-live="polite">${Math.min(value,dayHabit.goal)} / ${dayHabit.goal} ${escapeHtml(dayHabit.unit)}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
   const disabled=reached||isFuture?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
-  el.innerHTML=`<div class="habit-icon">${icons[dayHabit.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(dayHabit.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${weeklyProgress}${controls}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button><button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
-  el.querySelector('.check').addEventListener('click',()=>{if(reached||isFuture)return;const previous=getValue(h.id,activeDate),next=isDone?0:(dayHabit.type==='quantity'?dayHabit.goal:1),newlyUnlocked=setValue(h.id,next,activeDate);if(!isDone)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();const message=weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Conclusão desfeita':'Hábito concluído';const feedback=newlyUnlocked.length?message+' · Conquista: '+newlyUnlocked.join(', '):message;if(!isDone)showCompletionUndo(feedback,h.id,activeDate,previous,next);else showToast(feedback)});
-  el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=isFuture||(delta<0?value<=0:value>=dayHabit.goal);btn.addEventListener('click',()=>{if(isFuture)return;const previous=getValue(h.id,activeDate),next=Math.min(dayHabit.goal,Math.max(0,value+delta)),newlyUnlocked=setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal){const feedback=newlyUnlocked.length?'Meta concluída · Conquista: '+newlyUnlocked.join(', '):'Meta concluída';showCompletionUndo(feedback,h.id,activeDate,previous,next)}})});
+  el.innerHTML=`<div class="habit-icon">${icons[dayHabit.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(dayHabit.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${weeklyProgress}${controls}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button><button class="check" type="button" aria-label="Concluir hábito" ${disabled||isDone?'disabled':''}>${icons.check}</button></div>`;
+  el.querySelector('.check').addEventListener('click',()=>{if(reached||isFuture||isDone)return;const next=dayHabit.type==='quantity'?dayHabit.goal:1,newlyUnlocked=setValue(h.id,next,activeDate);completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();const message=weekly?'Dia contabilizado na meta semanal':'Hábito concluído';const feedback=newlyUnlocked.length?message+' · Conquista: '+newlyUnlocked.join(', '):message;showToast(feedback)});
+  el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=isFuture||(delta<0?value<=0:value>=dayHabit.goal);btn.addEventListener('click',()=>{if(isFuture)return;const previous=getValue(h.id,activeDate),next=Math.min(dayHabit.goal,Math.max(0,value+delta)),newlyUnlocked=setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal){const feedback=newlyUnlocked.length?'Meta concluída · Conquista: '+newlyUnlocked.join(', '):'Meta concluída';showToast(feedback)}})});
   el.querySelector('.edit-habit').addEventListener('click',()=>openModal(h.id));
   list.appendChild(el);
  });
