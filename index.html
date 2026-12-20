@@ -691,7 +691,10 @@ function renderEvolution(){
  const monthStart=new Date(evolutionMonth.getFullYear(),evolutionMonth.getMonth(),1);
  $('evolutionMonthLabel').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(monthStart);
  $('previousEvolutionMonth').disabled=false;
- $('nextEvolutionMonth').disabled=monthStart.getFullYear()===today.getFullYear()&&monthStart.getMonth()===today.getMonth();
+ const atCurrentMonth=monthStart.getFullYear()===today.getFullYear()&&monthStart.getMonth()===today.getMonth();
+ $('nextEvolutionMonth').disabled=atCurrentMonth;
+ $('nextEvolutionMonth').title=atCurrentMonth?'A consulta vai até o mês atual':'Próximo mês';
+ $('nextEvolutionMonth').setAttribute('aria-label',atCurrentMonth?'Próximo mês indisponível: consulta limitada ao mês atual':'Próximo mês');
  const hm=$('heatmap');hm.innerHTML='';
  const offset=(monthStart.getDay()+6)%7;
  for(let i=0;i<offset;i++){
