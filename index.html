@@ -298,7 +298,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     <form id="habitForm">
       <section class="form-section" aria-labelledby="identitySectionTitle">
         <div class="form-section-head"><h4 id="identitySectionTitle">Identificação</h4><p>Defina o nome e a categoria do hábito.</p></div>
-        <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" required></div>
+        <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" aria-describedby="habitNameError" required><p class="frequency-error" id="habitNameError" role="alert" hidden>Informe um nome para o hábito.</p></div>
         <div class="field"><label for="habitIcon">Categoria</label><select id="habitIcon"><option value="book">Leitura</option><option value="water">Água</option><option value="move">Movimento</option><option value="mind">Bem-estar</option><option value="study">Estudo</option><option value="other">Outro</option></select></div>
       </section>
       <section class="form-section" aria-labelledby="trackingSectionTitle">
@@ -812,7 +812,7 @@ $('nextEvolutionMonth').addEventListener('click',()=>{if(evolutionMonth.getFullY
 
 function openModal(id=null){
  editingId=id;const h=habits.find(x=>x.id===id);
- $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';
+ $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;
  $('habitType').value=h?.type||'binary';$('habitIcon').value=h?.icon||'other';$('habitGoal').value=h?.goal||8;$('habitUnit').value=h?.unit||'';
  $('frequencyType').value=h?.frequency||'daily';$('weeklyGoal').value=h?.weeklyGoal||3;
  document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.checked=(h?.days||[]).includes(Number(c.value)));
@@ -825,6 +825,7 @@ $('addBtn').addEventListener('click',()=>openModal());
 $('closeModal').addEventListener('click',closeModal);
 $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
 $('habitType').addEventListener('change',()=>{$('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none'});
+$('habitName').addEventListener('input',()=>{if($('habitName').value.trim())$('habitNameError').hidden=true});
 function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none';const weeklyGoal=Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1));$('frequencyHelp').textContent=f==='specific'?'O hábito aparecerá somente nos dias da semana que você selecionar.':f==='weekly'?`O hábito ficará disponível até você registrar ${weeklyGoal} dias. Depois, ficará concluído até domingo, quando a contagem reinicia.`:'O hábito aparecerá todos os dias.'}
 $('frequencyType').addEventListener('change',updateFrequencyFields);
 $('weeklyGoal').addEventListener('input',updateFrequencyFields);
@@ -832,7 +833,7 @@ document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.addEventLis
  if(document.querySelector('input[name="frequencyDay"]:checked'))$('frequencyDaysError').hidden=true;
 }));
 $('habitForm').addEventListener('submit',e=>{
- e.preventDefault();const name=$('habitName').value.trim();if(!name)return;
+ e.preventDefault();const name=$('habitName').value.trim();if(!name){$('habitNameError').hidden=false;$('habitName').focus();return}$('habitNameError').hidden=true;
  const type=$('habitType').value;const frequency=$('frequencyType').value;const days=[...document.querySelectorAll('input[name="frequencyDay"]:checked')].map(c=>Number(c.value));
  if(frequency==='specific'&&!days.length){$('frequencyDaysError').hidden=false;document.querySelector('input[name="frequencyDay"]').focus();return}
   $('frequencyDaysError').hidden=true;
