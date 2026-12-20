@@ -185,9 +185,12 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--white);color:var(--ink);outline:none}
 .field input:focus,.field select:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(30,74,61,.08)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.frequency-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
-.frequency-days label{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:10px;color:var(--muted);font-weight:700}
-.frequency-days input{accent-color:var(--pine);width:15px;height:15px;margin:0}
+.frequency-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:4px}
+.frequency-days label{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 2px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:10px;color:var(--muted);font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.frequency-days label:has(input:checked){background:var(--pine);border-color:var(--pine);color:#fff}
+.frequency-days input{accent-color:var(--pumpkin);width:16px;height:16px;margin:0}
+.frequency-days input:focus-visible{outline:2px solid var(--pumpkin);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.frequency-days label{transition:none}}
 .frequency-help{font-size:11px;color:var(--muted);line-height:1.45;margin:2px 0 8px}
 .primary-btn{width:100%;border:0;border-radius:13px;background:var(--pine);color:var(--sand);padding:14px;font-size:13px;font-weight:800;margin-top:9px}
 .secondary-btn{width:100%;border:1px solid var(--line);border-radius:13px;background:transparent;color:var(--pine);padding:12px;font-size:12px;font-weight:750;margin-top:8px}
@@ -317,6 +320,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         </div>
         <div class="field" id="specificDaysField" style="display:none">
           <label>Dias da semana</label>
+          <p class="frequency-help">Selecione um ou mais dias. A semana começa no domingo.</p>
           <div class="frequency-days">
             <label><input type="checkbox" name="frequencyDay" value="0">Dom</label>
             <label><input type="checkbox" name="frequencyDay" value="1">Seg</label>
