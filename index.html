@@ -541,7 +541,7 @@ function renderAchievements(){
  const pointsInCycle=points%500;
  $('pointsProgress').style.width=pointsInCycle/5+'%';
  $('pointsProgressTrack').setAttribute('aria-valuenow',pointsInCycle);
- $('pointsProgressLabel').textContent=`Faltam ${next-points} pontos`;
+ $('pointsProgressLabel').textContent=`${pointsInCycle} / 500 pontos · faltam ${next-points}`;
  $('pointsNext').textContent=`Marco: ${next} pontos`;
  const dates=completedHabitDates();
  const unlockedCount=achievementDefinitions.filter(a=>unlockedAchievements.includes(a.id)).length;
