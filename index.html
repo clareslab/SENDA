@@ -32,7 +32,8 @@ button{cursor:pointer}
 .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:var(--muted)}
 h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);margin:7px 0 5px}
 .subtitle{font-size:13px;color:var(--muted);margin:0}
-.date-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:23px 0 18px}
+.date-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:12px 0 18px}
+.calendar-open{width:100%;border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;text-align:right;padding:0 3px 4px}
 .day{border:1px solid transparent;border-radius:15px;background:rgba(255,252,247,.52);padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted);min-width:0}
 .day .weekday{font-size:10px;font-weight:700}
 .day .number{font-size:14px;font-weight:750;color:var(--ink)}
@@ -104,6 +105,19 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .ach-status{font-size:10px;font-weight:800;color:var(--success)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(25,42,34,.38);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
+.calendar-backdrop{align-items:center}
+.calendar-modal{width:min(100%,490px);background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.calendar-month-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-month-head strong{color:var(--pine);font-size:16px;text-transform:capitalize}
+.calendar-month-head button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--pine);font-size:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calendar-weekday{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:5px 0}
+.calendar-day{position:relative;min-height:42px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);font-size:13px;font-weight:700}
+.calendar-day.has-record:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--success)}
+.calendar-day.selected{background:var(--pine);color:var(--sand)}
+.calendar-day.selected:after{background:var(--pumpkin)}
+.calendar-day.today:not(.selected){border-color:var(--pumpkin)}
+.calendar-day.empty{visibility:hidden;min-height:42px;padding:0}
 .modal{width:min(100%,490px);background:var(--surface);border-radius:24px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.18);max-height:90dvh;overflow:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .modal-head h3{margin:0;color:var(--pine);font-size:18px;letter-spacing:-.03em}
@@ -150,6 +164,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <div class="eyebrow" id="todayEyebrow">SEXTA-FEIRA, 19 DE DEZEMBRO</div>
       <h1>Seu dia, no seu ritmo.</h1>
       <p class="subtitle">Pequenas ações constroem consistência.</p>
+      <button class="calendar-open" id="calendarBtn" type="button">Abrir calendário completo ↗</button>
       <div class="date-strip" id="dateStrip" aria-label="Selecionar dia"></div>
       <section class="progress-card">
         <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Você está no caminho.</div></div><div class="progress-number" id="progressPercent">50%</div></div>
@@ -235,6 +250,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     </form>
   </div>
 </div>
+<div class="modal-backdrop calendar-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><section class="calendar-modal"><div class="calendar-month-head"><button id="calendarPrev" type="button" aria-label="Mês anterior">‹</button><strong id="calendarTitle"></strong><button id="calendarNext" type="button" aria-label="Próximo mês">›</button></div><div class="calendar-grid" id="calendarGrid"></div><button class="secondary-btn" id="calendarClose" type="button">Fechar calendário</button></section></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -258,8 +274,7 @@ let habits=[
 ];
 let records={};
 let unlockedAchievements=[];
-const key=dateKey(today);
-records[key]={[1]:1,[2]:8,[3]:0,[4]:0};
+
 
 const STORAGE_KEY='sora2_state_v1';
 let persistQueue=Promise.resolve();
@@ -412,7 +427,7 @@ function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('sh
 function renderDates(){
  const strip=$('dateStrip');strip.innerHTML='';
  for(let i=-3;i<=3;i++){
-  const d=new Date(today);d.setDate(today.getDate()+i);
+  const d=new Date(selectedDate);d.setDate(selectedDate.getDate()+i);
   const b=document.createElement('button');b.className='day'+(dateKey(d)===dateKey(selectedDate)?' selected':'');
   const wd=fmtShort(d).slice(0,3);b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot"></i>`;
   const dayRecords=records[dateKey(d)]||{};if(Object.values(dayRecords).some(v=>v>0))b.classList.add('has-record');
@@ -420,6 +435,32 @@ function renderDates(){
  }
  $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
 }
+let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1);
+function openCalendar(){calendarMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);renderCalendar();$('calendarBackdrop').classList.add('open')}
+function closeCalendar(){$('calendarBackdrop').classList.remove('open')}
+function renderCalendar(){
+ const grid=$('calendarGrid');grid.innerHTML='';
+ $('calendarTitle').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(calendarMonth);
+ ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(label=>{const el=document.createElement('span');el.className='calendar-weekday';el.textContent=label;grid.appendChild(el)});
+ const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+ const days=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+ for(let i=0;i<first.getDay();i++){const blank=document.createElement('span');blank.className='calendar-day empty';grid.appendChild(blank)}
+ for(let n=1;n<=days;n++){
+  const d=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),n),k=dateKey(d);
+  const b=document.createElement('button');b.type='button';b.className='calendar-day';b.textContent=n;
+  if(k===dateKey(selectedDate))b.classList.add('selected');
+  if(k===dateKey(today))b.classList.add('today');
+  if(Object.values(records[k]||{}).some(v=>Number(v)>0))b.classList.add('has-record');
+  b.setAttribute('aria-label',fmtDate(d));
+  b.addEventListener('click',()=>{selectedDate=d;closeCalendar();switchView('today');renderToday()});
+  grid.appendChild(b);
+ }
+}
+$('calendarBtn').addEventListener('click',openCalendar);
+$('calendarPrev').addEventListener('click',()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()});
+$('calendarNext').addEventListener('click',()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()});
+$('calendarClose').addEventListener('click',closeCalendar);
+$('calendarBackdrop').addEventListener('click',e=>{if(e.target===$('calendarBackdrop'))closeCalendar()});
 function renderToday(){
  renderDates();
  const list=$('habitList');list.innerHTML='';
@@ -500,7 +541,7 @@ $('habitForm').addEventListener('submit',e=>{
 });
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);persistState();closeModal();renderToday();showToast('Hábito excluído')});
 $('settingsBtn').addEventListener('click',()=>showToast('Configurações serão definidas em outra etapa'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeCalendar()}});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
 </script>
