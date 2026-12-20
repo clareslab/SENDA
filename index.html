@@ -140,7 +140,10 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .achievement:last-child{border:0;padding-bottom:0}
 .achievement.unlocked .ach-icon{background:var(--pine);color:var(--sand)}
 .achievement.unlocked .ach-name{color:var(--pine)}
-.achievement.locked{opacity:.78}
+.achievement.in-progress{background:rgba(240,122,43,.045);border:1px solid rgba(240,122,43,.18);border-radius:13px;padding:13px 10px}
+.achievement.in-progress .ach-icon{background:rgba(240,122,43,.14);color:#A85A20}
+.achievement.in-progress .ach-name{color:var(--pine)}
+.achievement.not-started{opacity:.72}
 .achievement-overview{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:12px 14px;background:rgba(255,252,247,.62);border:1px solid rgba(30,74,61,.08);border-radius:14px}
 .achievement-overview-info{flex:1;min-width:0}
 .achievement-overview-label{font-size:11px;font-weight:750;color:var(--pine)}
@@ -564,7 +567,7 @@ function renderAchievements(){
    const rate=bestCompletedWeekRate(),value=unlocked?80:Math.min(rate,80);
    progress={value,target:80,label:unlocked?'80% — meta atingida':`${value}% da melhor semana completa (meta: 80%)`};
   }
-  const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':'locked');
+  const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':inProgress?'in-progress':'not-started');
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.label||progress.value}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.label||progress.value}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
   const inProgress=!unlocked&&progress&&progress.value>0;
