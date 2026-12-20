@@ -178,9 +178,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <div class="eyebrow">SEU CAMINHO</div><h1>Conquistas.</h1><p class="subtitle">Cada pequena ação merece ser reconhecida.</p>
       <div class="progress-card" style="margin-top:22px">
         <div class="progress-top"><div><div class="progress-label">Pontos acumulados</div><div style="font-size:12px;margin-top:5px">Sua constância em movimento</div></div><div class="progress-number" id="pointsTotal">420</div></div>
-        <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div><div class="progress-foot"><span>Próximo marco</span><span>500 pontos</span></div>
+        <div class="progress-track"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
       </div>
-      <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div class="achievement"><div class="ach-icon">✦</div><div class="ach-info"><div class="ach-name">Primeiros passos</div><div class="ach-desc">Conclua seu primeiro hábito.</div></div><div class="ach-status">Conquistado</div></div><div class="achievement"><div class="ach-icon">◷</div><div class="ach-info"><div class="ach-name">Uma semana presente</div><div class="ach-desc">Registre hábitos em 7 dias.</div></div><div class="ach-status">Conquistado</div></div><div class="achievement"><div class="ach-icon">⌁</div><div class="ach-info"><div class="ach-name">Ritmo constante</div><div class="ach-desc">Alcance 80% de conclusão semanal.</div></div><div class="ach-status">Em progresso</div></div><div class="achievement"><div class="ach-icon">◎</div><div class="ach-info"><div class="ach-name">Um mês de cuidado</div><div class="ach-desc">Mantenha sua prática por 30 dias.</div></div><div class="ach-status" style="color:var(--muted)">Bloqueado</div></div></div>
+      <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div id="achievementsList"></div></div>
       <p class="note">As conquistas valorizam a continuidade, não a perfeição.</p>
     </section>
   </main>
@@ -257,6 +257,7 @@ let habits=[
  {id:4,name:'Estudar',type:'quantity',icon:'study',goal:30,unit:'min',frequency:'specific',days:[1,3,5],weeklyGoal:3}
 ];
 let records={};
+let unlockedAchievements=[];
 const key=dateKey(today);
 records[key]={[1]:1,[2]:8,[3]:0,[4]:0};
 
@@ -285,6 +286,7 @@ function applyStoredState(raw){
   if(state?.version!==1||!Array.isArray(state.habits)||!state.records||typeof state.records!=='object')return false;
   habits=state.habits;
   records=state.records;
+  unlockedAchievements=Array.isArray(state.unlockedAchievements)?state.unlockedAchievements:[];
   return true;
  }catch(error){console.warn('Dados locais inválidos:',error);return false}
 }
@@ -305,7 +307,7 @@ async function loadPersistentState(){
  }catch(error){console.warn('Não foi possível ler o armazenamento local.',error)}
 }
 function persistState(){
- const snapshot=JSON.stringify({version:1,habits,records});
+ const snapshot=JSON.stringify({version:1,habits,records,unlockedAchievements});
  persistQueue=persistQueue.then(async()=>{
   const deviceStorage=getDeviceStorage();
   if(deviceStorage){
@@ -333,8 +335,79 @@ function isScheduled(h,date=selectedDate){if(h.frequency==='specific')return (h.
 function weeklyTargetReached(h,date=selectedDate){return h.frequency==='weekly'&&weeklyCount(h,date)>=h.weeklyGoal}
 function isAvailable(h,date=selectedDate){return isScheduled(h,date)&&!weeklyTargetReached(h,date)}
 
-function setValue(id,value,date=selectedDate){const k=dateKey(date);records[k]??={};records[k][id]=Math.max(0,value);persistState()}
+function setValue(id,value,date=selectedDate){const k=dateKey(date);records[k]??={};records[k][id]=Math.max(0,value);updateAchievements();persistState()}
 function completed(h,date=selectedDate){if(h.frequency==='weekly')return weeklyTargetReached(h,date);return completedDaily(h,date)}
+const achievementDefinitions=[
+ {id:'first_habit',name:'Primeiros passos',description:'Conclua seu primeiro hábito.',icon:'✦'},
+ {id:'seven_days',name:'Uma semana presente',description:'Registre hábitos em 7 dias diferentes.',icon:'◷'},
+ {id:'steady_week',name:'Ritmo constante',description:'Alcance 80% de conclusão em uma semana completa.',icon:'⌁'},
+ {id:'thirty_days',name:'Um mês de cuidado',description:'Tenha registros em 30 dias diferentes.',icon:'◎'}
+];
+function dateFromKey(value){const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d)}
+function completedHabitDates(){
+ const dates=[];
+ Object.keys(records).sort().forEach(k=>{
+  const d=dateFromKey(k);
+  if(habits.some(h=>isScheduled(h,d)&&completedDaily(h,d)))dates.push(k);
+ });
+ return dates;
+}
+function hasSteadyWeek(){
+ const weeks=new Map();
+ Object.keys(records).forEach(k=>{
+  const d=dateFromKey(k),start=dateKey(startOfWeek(d));
+  if(!weeks.has(start))weeks.set(start,startOfWeek(d));
+ });
+ for(const weekStart of weeks.values()){
+  const end=new Date(weekStart);end.setDate(end.getDate()+6);
+  if(end>=today)continue;
+  let possible=0,done=0;
+  habits.forEach(h=>{
+   if(h.frequency==='weekly'){
+    possible+=h.weeklyGoal;
+    done+=Math.min(h.weeklyGoal,weeklyCount(h,weekStart));
+   }else{
+    for(let i=0;i<7;i++){
+     const d=new Date(weekStart);d.setDate(d.getDate()+i);
+     if(isScheduled(h,d)){possible++;if(completedDaily(h,d))done++}
+    }
+   }
+  });
+  if(possible>0&&done/possible>=.8)return true;
+ }
+ return false;
+}
+function calculatePoints(){
+ let total=0;
+ Object.keys(records).forEach(k=>{
+  const d=dateFromKey(k);
+  habits.forEach(h=>{if(isScheduled(h,d)&&completedDaily(h,d))total+=10});
+ });
+ return total;
+}
+function updateAchievements(){
+ const dates=completedHabitDates();
+ const conditions={first_habit:dates.length>=1,seven_days:dates.length>=7,steady_week:hasSteadyWeek(),thirty_days:dates.length>=30};
+ let changed=false;
+ achievementDefinitions.forEach(a=>{
+  if(conditions[a.id]&&!unlockedAchievements.includes(a.id)){unlockedAchievements.push(a.id);changed=true}
+ });
+ if(changed)persistState();
+}
+function renderAchievements(){
+ const points=calculatePoints(),next=Math.floor(points/500+1)*500;
+ $('pointsTotal').textContent=points;
+ $('pointsProgress').style.width=(points%500)/5+'%';
+ $('pointsNext').textContent=next+' pontos';
+ const list=$('achievementsList');list.innerHTML='';
+ achievementDefinitions.forEach(a=>{
+  const unlocked=unlockedAchievements.includes(a.id);
+  const row=document.createElement('div');row.className='achievement';
+  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.description}</div></div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Conquistado':'Bloqueado'}</div>`;
+  list.appendChild(row);
+ });
+}
+
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900)}
 function renderDates(){
  const strip=$('dateStrip');strip.innerHTML='';
@@ -396,6 +469,7 @@ function switchView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='evolution')renderEvolution();
+ if(name==='achievements'){updateAchievements();renderAchievements();}
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 function openModal(id=null){
@@ -427,7 +501,7 @@ $('habitForm').addEventListener('submit',e=>{
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);persistState();closeModal();renderToday();showToast('Hábito excluído')});
 $('settingsBtn').addEventListener('click',()=>showToast('Configurações serão definidas em outra etapa'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-async function initializeApp(){await loadPersistentState();renderToday();renderEvolution();persistState()}
+async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
 </script>
 </body>
