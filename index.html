@@ -480,7 +480,7 @@ const fmtDate=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',m
 const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).replace('.','');
 function getValue(id,date){return (records[dateKey(date)]||{})[id]||0}
 function startOfWeek(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d}
-function weeklyCount(h,date){const start=startOfWeek(date);let count=0;for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}return count}
+function weeklyCount(h,date,includeRemainingDays=false){const start=startOfWeek(date);let count=0;const lastDay=includeRemainingDays?6:date.getDay();for(let i=0;i<=lastDay;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}return count}
 function getHabitForDate(h,date){const snapshot=getWeekHabitSnapshot(startOfWeek(date));return snapshot.find(item=>item.id===h.id)||h}
 function completedDaily(h,date){const historical=getHabitForDate(h,date);const value=getValue(h.id,date);return historical.type==='binary'?value>=1:value>=historical.goal}
 function isScheduled(h,date){const historical=getHabitForDate(h,date);if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());return true}
@@ -514,7 +514,7 @@ function getWeekCompletionRate(start){
  weekHabits.forEach(h=>{
   if(h.frequency==='weekly'){
    possible+=h.weeklyGoal;
-   done+=Math.min(h.weeklyGoal,weeklyCount(h,start));
+   done+=Math.min(h.weeklyGoal,weeklyCount(h,start,true));
   }else{
    for(let i=0;i<7;i++){
     const d=new Date(start);d.setDate(d.getDate()+i);
