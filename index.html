@@ -395,7 +395,7 @@ const icons={
  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
 };
-const today=new Date(); today.setHours(0,0,0,0);
+let today=new Date(); today.setHours(0,0,0,0);
 const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function isFutureDate(date){return dateKey(date)>dateKey(new Date())}
 let selectedDate=new Date(today);
@@ -926,7 +926,42 @@ document.addEventListener('keydown',e=>{
   else if($('calendarBackdrop').classList.contains('open'))closeCalendar();
  }
 });
-async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
+function refreshDateReference(){
+ const current=new Date();current.setHours(0,0,0,0);
+ if(dateKey(current)===dateKey(today))return false;
+ const previousToday=new Date(today);
+ const selectedWasToday=dateKey(selectedDate)===dateKey(previousToday);
+ const evolutionWasCurrentMonth=evolutionMonth.getFullYear()===previousToday.getFullYear()&&evolutionMonth.getMonth()===previousToday.getMonth();
+ today=current;
+ if(selectedWasToday)selectedDate=new Date(today);
+ if(evolutionWasCurrentMonth)evolutionMonth=new Date(today.getFullYear(),today.getMonth(),1);
+ updateAchievements();
+ const activeView=document.querySelector('.view.active')?.id.replace('view-','');
+ if(activeView==='today')renderToday();
+ else if(activeView==='evolution')renderEvolution();
+ else if(activeView==='achievements')renderAchievements();
+ else if(activeView==='settings')renderSettings();
+ return true;
+}
+let dateRefreshTimer=null;
+function scheduleDateRefresh(){
+ if(dateRefreshTimer!==null)clearTimeout(dateRefreshTimer);
+ const nextMidnight=new Date();nextMidnight.setHours(24,0,0,50);
+ dateRefreshTimer=setTimeout(()=>{
+  refreshDateReference();
+  scheduleDateRefresh();
+ },Math.max(1000,nextMidnight.getTime()-Date.now()));
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshDateReference()});
+window.addEventListener('pageshow',refreshDateReference);
+window.addEventListener('focus',refreshDateReference);
+async function initializeApp(){
+ await loadPersistentState();
+ refreshDateReference();
+ updateAchievements();
+ renderToday();renderEvolution();renderAchievements();persistState();
+ scheduleDateRefresh();
+}
 initializeApp();
 </script>
 </body>
