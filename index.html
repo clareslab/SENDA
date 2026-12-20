@@ -869,7 +869,7 @@ $('habitForm').addEventListener('submit',e=>{
  const type=$('habitType').value;const frequency=$('frequencyType').value;const days=[...document.querySelectorAll('input[name="frequencyDay"]:checked')].map(c=>Number(c.value));
  if(frequency==='specific'&&!days.length){$('frequencyDaysError').hidden=false;document.querySelector('input[name="frequencyDay"]').focus();return}
   $('frequencyDaysError').hidden=true;
- const startDate=$('habitStartDate').value;if(!startDate||!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)){ $('habitStartDate').focus();return }
+ const startDate=$('habitStartDate').value;if(!startDate||!/^\d{4}-\d{2}-\d{2}$/.test(startDate)){ $('habitStartDate').focus();return }
  const data={name,type,icon:$('habitIcon').value,startDate,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
  if(editingId){
    Object.keys(records).forEach(k=>{
