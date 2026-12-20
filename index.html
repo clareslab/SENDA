@@ -866,11 +866,12 @@ let settingsReturnView='today';
 $('settingsBtn').addEventListener('click',()=>{const activeView=document.querySelector('.view.active');const currentView=activeView?.id.replace('view-','');if(currentView&&currentView!=='settings')settingsReturnView=currentView;renderSettings();switchView('settings')});
 $('settingsBack').addEventListener('click',()=>switchView(settingsReturnView));
 $('clearHistoryBtn').addEventListener('click',clearHistory);
-function openConfirmation(title,message,label,action){pendingConfirmation=action;$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=label;$('confirmBackdrop').classList.add('open');$('confirmCancel').focus()}
-function closeConfirmation(){pendingConfirmation=null;$('confirmBackdrop').classList.remove('open')}
-$('confirmCancel').addEventListener('click',closeConfirmation);
+let confirmationTrigger=null;
+function openConfirmation(title,message,label,action){confirmationTrigger=document.activeElement;pendingConfirmation=action;$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=label;$('confirmBackdrop').classList.add('open');$('confirmCancel').focus()}
+function closeConfirmation(restoreFocus=true){pendingConfirmation=null;$('confirmBackdrop').classList.remove('open');const trigger=confirmationTrigger;confirmationTrigger=null;if(restoreFocus&&trigger?.isConnected&&typeof trigger.focus==='function')trigger.focus()}
+$('confirmCancel').addEventListener('click',()=>closeConfirmation());
 $('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeConfirmation()});
-$('confirmAccept').addEventListener('click',()=>{const action=pendingConfirmation;closeConfirmation();if(action)action()});
+$('confirmAccept').addEventListener('click',()=>{const action=pendingConfirmation;closeConfirmation(false);if(action)action()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('confirmBackdrop').classList.contains('open'))closeConfirmation();else{closeModal();closeCalendar()}}});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
