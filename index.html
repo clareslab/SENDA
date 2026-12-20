@@ -303,8 +303,8 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="form-section-head"><h4 id="trackingSectionTitle">Acompanhamento</h4><p>Escolha como deseja registrar o hábito.</p></div>
         <div class="field"><label for="habitType">Tipo de registro</label><select id="habitType"><option value="binary">Concluir (sim/não)</option><option value="quantity">Quantidade</option></select></div>
         <div class="form-row" id="quantityFields" style="display:none">
-          <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8"></div>
-          <div class="field"><label for="habitUnit">Unidade</label><input id="habitUnit" maxlength="12" placeholder="copos"></div>
+          <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8" aria-describedby="habitGoalHelp"><p class="frequency-help" id="habitGoalHelp">Quanto você deseja alcançar por dia?</p></div>
+          <div class="field"><label for="habitUnit">Unidade</label><input id="habitUnit" maxlength="12" placeholder="copos" aria-describedby="habitUnitHelp"><p class="frequency-help" id="habitUnitHelp">Ex.: copos, páginas ou minutos.</p></div>
         </div>
       </section>
       <section class="form-section" aria-labelledby="frequencySectionTitle">
