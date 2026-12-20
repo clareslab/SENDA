@@ -268,7 +268,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
     <section class="view" id="view-achievements">
       <div class="eyebrow">SEU CAMINHO</div><h1>Conquistas.</h1><p class="subtitle">Cada pequena ação merece ser reconhecida.</p>
-      <div class="achievement-overview" aria-label="Progresso geral das conquistas"><div class="achievement-overview-info"><div class="achievement-overview-label" id="achievementOverviewLabel">Conquistas desbloqueadas</div><div class="achievement-overview-track" role="progressbar" aria-label="Progresso geral das conquistas" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="achievementOverviewProgress"><div class="achievement-overview-fill" id="achievementOverviewFill"></div></div></div><div class="achievement-overview-count" id="achievementOverviewCount">0/4</div></div>
+      <div class="achievement-overview" id="achievementOverview" aria-label="0 de 4 conquistas desbloqueadas"><div class="achievement-overview-info"><div class="achievement-overview-label" id="achievementOverviewLabel">Conquistas desbloqueadas</div><div class="achievement-overview-track" role="progressbar" aria-label="Progresso geral das conquistas" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="achievementOverviewProgress"><div class="achievement-overview-fill" id="achievementOverviewFill"></div></div></div><div class="achievement-overview-count" id="achievementOverviewCount">0/4</div></div>
       <div class="progress-card" style="margin-top:22px">
         <div class="progress-top"><div><div class="progress-label">Pontos acumulados</div><div style="font-size:12px;margin-top:5px">Sua constância em movimento</div></div><div class="progress-number" id="pointsTotal">0</div></div>
         <div class="progress-track"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
@@ -543,7 +543,10 @@ function renderAchievements(){
  const dates=completedHabitDates();
  const unlockedCount=achievementDefinitions.filter(a=>unlockedAchievements.includes(a.id)).length;
  const totalAchievements=achievementDefinitions.length;
+ const overviewText=`${unlockedCount} de ${totalAchievements} conquistas desbloqueadas`;
  $('achievementOverviewLabel').textContent=unlockedCount===totalAchievements?'Todas as conquistas desbloqueadas':'Conquistas desbloqueadas';
+ $('achievementOverview').setAttribute('aria-label',overviewText);
+ $('achievementOverviewProgress').setAttribute('aria-label',overviewText);
  $('achievementOverviewCount').textContent=unlockedCount+'/'+totalAchievements;
  $('achievementOverviewFill').style.width=(totalAchievements?unlockedCount/totalAchievements*100:0)+'%';
  $('achievementOverviewProgress').setAttribute('aria-valuemax',totalAchievements);
