@@ -589,11 +589,10 @@ function renderToday(){
  const activeDate=new Date(selectedDate.getTime());const isFuture=isFutureDate(activeDate);
  renderDates();
  const list=$('habitList');list.innerHTML='';
- let done=0;
  habits.forEach(h=>{
   if(!isScheduled(h,activeDate))return;
   const value=getValue(h.id,activeDate);const weekly=h.frequency==='weekly';const count=weekly?weeklyCount(h,activeDate):0;
-  const reached=weekly&&count>=h.weeklyGoal;const isDone=completedDaily(h,activeDate);if(isDone)done++;
+  const reached=weekly&&count>=h.weeklyGoal;const isDone=completedDaily(h,activeDate);
   const el=document.createElement('article');el.className='habit'+(isDone?' done':'')+(reached?' weekly-reached':'');
   if(completionFeedback&&completionFeedback.id===h.id&&completionFeedback.date===dateKey(activeDate)){el.classList.add('just-completed');completionFeedback=null;}
   let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`${Math.min(value,h.goal)} de ${h.goal} ${h.unit}`;
@@ -610,7 +609,7 @@ function renderToday(){
   list.appendChild(el);
  });
  if(!list.children.length)list.innerHTML=habits.length?'<div class="empty">Nenhum hábito previsto para este dia.<br>Você pode manter seu ritmo amanhã.</div>':'<div class="empty">Você ainda não adicionou hábitos.<br>Comece com uma ação pequena.</div>';
- const visibleHabits=habits.filter(h=>isScheduled(h,activeDate)).length;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
+ const dayMetrics=dayEvolution(activeDate);const visibleHabits=dayMetrics.expected,done=dayMetrics.completed;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
  $('progressPercent').textContent=pct+'%';$('progressFill').style.width=pct+'%';
  if(!visibleHabits){
   $('progressCount').textContent=habits.length?'Nenhum hábito previsto':'Nenhum hábito cadastrado';
