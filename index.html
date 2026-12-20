@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFE8DC">\n<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Ritmo — Hábitos diários</title>
+<style>
+:root{
+  --sand:#EFE8DC; --pine:#1E4A3D; --pumpkin:#F07A2B;
+  --ink:#24342E; --muted:#718078; --line:rgba(30,74,61,.13);
+  --surface:#F8F5EF; --surface-2:#E7DFD2; --white:#FFFCF7;
+  --success:#527C67; --shadow:0 10px 30px rgba(30,74,61,.07);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sand);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(100%,520px);min-height:100dvh;margin:0 auto;padding:22px 18px calc(100px + env(safe-area-inset-bottom));}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em;font-size:20px;color:var(--pine)}
+.brand-mark{width:32px;height:32px;border-radius:11px;background:var(--pine);display:grid;place-items:center;color:var(--sand)}
+.brand-mark svg{width:19px;height:19px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:rgba(255,252,247,.55);color:var(--pine);display:grid;place-items:center}
+.icon-btn svg{width:19px;height:19px}
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:var(--muted)}
+h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);margin:7px 0 5px}
+.subtitle{font-size:13px;color:var(--muted);margin:0}
+.date-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:23px 0 18px}
+.day{border:1px solid transparent;border-radius:15px;background:rgba(255,252,247,.52);padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted);min-width:0}
+.day .weekday{font-size:10px;font-weight:700}
+.day .number{font-size:14px;font-weight:750;color:var(--ink)}
+.day .dot{width:5px;height:5px;border-radius:50%;background:transparent}
+.day.has-record .dot{background:var(--success)}
+.day.selected{background:var(--pine);border-color:var(--pine);box-shadow:0 5px 14px rgba(30,74,61,.15)}
+.day.selected .weekday,.day.selected .number{color:var(--sand)}
+.day.selected .dot{background:var(--pumpkin)}
+.progress-card{background:var(--pine);color:var(--sand);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden}
+.progress-card:after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(239,232,220,.12);border-radius:50%;right:-45px;top:-65px;box-shadow:0 0 0 18px rgba(239,232,220,.035),0 0 0 38px rgba(239,232,220,.025)}
+.progress-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.progress-label{font-size:12px;color:rgba(239,232,220,.72);font-weight:600}
+.progress-number{font-size:30px;letter-spacing:-.06em;font-weight:800;line-height:1}
+.progress-track{height:7px;background:rgba(239,232,220,.19);border-radius:99px;margin:16px 0 10px;overflow:hidden;position:relative;z-index:1}
+.progress-fill{height:100%;width:0;background:var(--pumpkin);border-radius:99px;transition:width .25s ease}
+.progress-foot{display:flex;justify-content:space-between;font-size:11px;color:rgba(239,232,220,.72);position:relative;z-index:1}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 1px 12px}
+.section-head h2{font-size:16px;letter-spacing:-.03em;color:var(--pine);margin:0}
+.text-btn{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 2px}
+.habit-list{display:flex;flex-direction:column;gap:9px}
+.habit{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:13px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(30,74,61,.025);transition:border-color .2s}
+.habit.done{border-color:rgba(30,74,61,.22);background:#F4F3EB}
+.habit-icon{width:42px;height:42px;border-radius:13px;background:#E5E9DF;color:var(--pine);display:grid;place-items:center;flex:none}
+.habit-icon svg{width:20px;height:20px}
+.habit-info{flex:1;min-width:0}
+.habit-name{font-size:14px;font-weight:750;color:var(--pine);margin-bottom:4px}
+.habit-meta{font-size:11px;color:var(--muted)}
+.habit-actions{display:flex;align-items:center;gap:7px}
+.qty-control{display:flex;align-items:center;gap:5px}
+.qty-control button{width:27px;height:27px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--pine);font-weight:800}
+.qty-value{font-size:11px;font-weight:750;min-width:37px;text-align:center;color:var(--pine)}
+.check{width:31px;height:31px;border:1.5px solid rgba(30,74,61,.3);border-radius:50%;background:transparent;color:white;display:grid;place-items:center;flex:none;transition:all .18s}
+.check svg{width:16px;height:16px;opacity:0}
+.done .check{background:var(--pine);border-color:var(--pine)}
+.done .check svg{opacity:1}
+.done .habit-name{text-decoration:line-through;text-decoration-color:rgba(30,74,61,.35)}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);background:rgba(255,252,247,.5);border-radius:16px;font-size:13px}
+.add-habit{margin-top:12px;width:100%;border:1px dashed rgba(30,74,61,.3);border-radius:15px;padding:14px;background:transparent;color:var(--pine);font-size:13px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
+.add-habit span{font-size:20px;line-height:14px;color:var(--pumpkin)}
+.note{margin:22px 4px 0;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:rgba(248,245,239,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+.nav-item{border:0;background:transparent;color:#89958D;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;font-size:10px;font-weight:700}
+.nav-item svg{width:20px;height:20px}
+.nav-item.active{color:var(--pine)}
+.nav-item.active svg{stroke-width:2.4}
+.panel{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:var(--radius);padding:17px;margin:16px 0;box-shadow:0 3px 12px rgba(30,74,61,.025)}
+.panel-title{font-size:14px;font-weight:800;color:var(--pine);margin:0 0 15px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:15px}
+.stat strong{display:block;font-size:25px;letter-spacing:-.05em;color:var(--pine)}
+.stat span{font-size:11px;color:var(--muted)}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heat{aspect-ratio:1;border-radius:6px;background:#E4E0D7}
+.heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}
+.legend{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);justify-content:flex-end;margin-top:10px}
+.legend i{width:10px;height:10px;border-radius:3px;background:#E4E0D7}.legend i:nth-of-type(2){background:#A8C1AA}.legend i:nth-of-type(3){background:#6F987A}.legend i:nth-of-type(4){background:var(--pine)}
+.week-bars{height:130px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;padding:5px 4px 0;border-bottom:1px solid var(--line)}
+.bar-col{height:100%;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.bar{width:min(27px,70%);border-radius:7px 7px 3px 3px;background:#A8C1AA;min-height:4px;position:relative}
+.bar.today{background:var(--pine)}
+.bar-label{font-size:10px;color:var(--muted)}
+.achievement{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.achievement:last-child{border:0;padding-bottom:0}
+.ach-icon{width:43px;height:43px;border-radius:14px;background:#F4E4D5;color:var(--pumpkin);display:grid;place-items:center;flex:none}
+.ach-icon svg{width:21px;height:21px}
+.ach-info{flex:1}
+.ach-name{font-size:13px;font-weight:800;color:var(--pine)}
+.ach-desc{font-size:11px;color:var(--muted);margin-top:3px}
+.ach-status{font-size:10px;font-weight:800;color:var(--success)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(25,42,34,.38);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:14px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(100%,490px);background:var(--surface);border-radius:24px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.18);max-height:90dvh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-head h3{margin:0;color:var(--pine);font-size:18px;letter-spacing:-.03em}
+.close{border:0;background:var(--surface-2);color:var(--pine);width:32px;height:32px;border-radius:10px;font-size:19px}
+.field{display:flex;flex-direction:column;gap:7px;margin:13px 0}
+.field label{font-size:11px;font-weight:800;color:var(--muted)}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--white);color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:var(--pine);box-shadow:0 0 0 3px rgba(30,74,61,.08)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frequency-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+.frequency-days label{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:10px;color:var(--muted);font-weight:700}
+.frequency-days input{accent-color:var(--pine);width:15px;height:15px;margin:0}
+.frequency-help{font-size:11px;color:var(--muted);line-height:1.45;margin:2px 0 8px}
+.primary-btn{width:100%;border:0;border-radius:13px;background:var(--pine);color:var(--sand);padding:14px;font-size:13px;font-weight:800;margin-top:9px}
+.secondary-btn{width:100%;border:1px solid var(--line);border-radius:13px;background:transparent;color:var(--pine);padding:12px;font-size:12px;font-weight:750;margin-top:8px}
+.delete-btn{color:#A34C35}
+.toast{position:fixed;z-index:50;bottom:90px;left:50%;transform:translate(-50%,12px);opacity:0;background:var(--pine);color:var(--sand);border-radius:99px;padding:11px 17px;font-size:12px;font-weight:700;pointer-events:none;transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:28px;background:var(--sand);box-shadow:var(--shadow);padding-top:26px}.bottom-nav{bottom:20px;border:1px solid var(--line);border-radius:0 0 28px 28px}}
+@media(max-width:360px){.app{padding-left:13px;padding-right:13px}.habit{padding:11px 9px;gap:8px}.habit-icon{width:37px;height:37px}.qty-control{gap:3px}.qty-control button{width:25px;height:25px}}
+</style>
+</head>
+<body>\n<script>\n  (() => {\n    const telegramApp = window.Telegram?.WebApp;\n    if (telegramApp) {\n      telegramApp.ready();\n      telegramApp.expand();\n    }\n  })();\n</script>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-2.5-7-6-7-10a5 5 0 0 1 10 0c0 4-1 7-3 10Z"/><path d="M12 20c0-5 2-8 7-11"/></svg></div>
+      <span>ritmo<span style="color:var(--pumpkin)">.</span></span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Configurações" title="Configurações (demonstração)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  </header>
+
+  <main>
+    <section class="view active" id="view-today">
+      <div class="eyebrow" id="todayEyebrow">SEXTA-FEIRA, 19 DE DEZEMBRO</div>
+      <h1>Seu dia, no seu ritmo.</h1>
+      <p class="subtitle">Pequenas ações constroem consistência.</p>
+      <div class="date-strip" id="dateStrip" aria-label="Selecionar dia"></div>
+      <section class="progress-card">
+        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Você está no caminho.</div></div><div class="progress-number" id="progressPercent">50%</div></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-foot"><span id="progressCount">2 de 4 hábitos concluídos</span><span id="remainingCount">Faltam 2</span></div>
+      </section>
+      <div class="section-head"><h2>Seus hábitos</h2><button class="text-btn" id="manageBtn">Gerenciar</button></div>
+      <div class="habit-list" id="habitList"></div>
+      <button class="add-habit" id="addBtn"><span>＋</span> Adicionar hábito</button>
+      <p class="note">Não precisa ser perfeito. Só precisa continuar.</p>
+    </section>
+
+    <section class="view" id="view-evolution">
+      <div class="eyebrow">VISÃO GERAL</div><h1>Sua evolução.</h1><p class="subtitle">O progresso aparece quando você olha para trás.</p>
+      <div class="stats-grid" style="margin-top:22px">
+        <div class="stat"><strong id="monthRate">78%</strong><span>Conclusão no mês</span></div>
+        <div class="stat"><strong id="activeDays">18</strong><span>Dias com registros</span></div>
+      </div>
+      <div class="panel"><h3 class="panel-title">Consistência no mês</h3><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
+      <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
+      <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
+      <p class="note">Os dados desta demonstração são fictícios e servem apenas para testar a interface.</p>
+    </section>
+
+    <section class="view" id="view-achievements">
+      <div class="eyebrow">SEU CAMINHO</div><h1>Conquistas.</h1><p class="subtitle">Cada pequena ação merece ser reconhecida.</p>
+      <div class="progress-card" style="margin-top:22px">
+        <div class="progress-top"><div><div class="progress-label">Pontos acumulados</div><div style="font-size:12px;margin-top:5px">Sua constância em movimento</div></div><div class="progress-number" id="pointsTotal">420</div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div><div class="progress-foot"><span>Próximo marco</span><span>500 pontos</span></div>
+      </div>
+      <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div class="achievement"><div class="ach-icon">✦</div><div class="ach-info"><div class="ach-name">Primeiros passos</div><div class="ach-desc">Conclua seu primeiro hábito.</div></div><div class="ach-status">Conquistado</div></div><div class="achievement"><div class="ach-icon">◷</div><div class="ach-info"><div class="ach-name">Uma semana presente</div><div class="ach-desc">Registre hábitos em 7 dias.</div></div><div class="ach-status">Conquistado</div></div><div class="achievement"><div class="ach-icon">⌁</div><div class="ach-info"><div class="ach-name">Ritmo constante</div><div class="ach-desc">Alcance 80% de conclusão semanal.</div></div><div class="ach-status">Em progresso</div></div><div class="achievement"><div class="ach-icon">◎</div><div class="ach-info"><div class="ach-name">Um mês de cuidado</div><div class="ach-desc">Mantenha sua prática por 30 dias.</div></div><div class="ach-status" style="color:var(--muted)">Bloqueado</div></div></div>
+      <p class="note">As conquistas valorizam a continuidade, não a perfeição.</p>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Navegação principal">
+  <button class="nav-item active" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9h18"/></svg><span>Hoje</span></button>
+  <button class="nav-item" data-view="evolution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg><span>Evolução</span></button>
+  <button class="nav-item" data-view="achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg><span>Conquistas</span></button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Novo hábito</h3><button class="close" id="closeModal" aria-label="Fechar">×</button></div>
+    <form id="habitForm">
+      <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" required></div>
+      <div class="form-row">
+        <div class="field"><label for="habitType">Tipo de registro</label><select id="habitType"><option value="binary">Concluir (sim/não)</option><option value="quantity">Quantidade</option></select></div>
+        <div class="field"><label for="habitIcon">Categoria</label><select id="habitIcon"><option value="book">Leitura</option><option value="water">Água</option><option value="move">Movimento</option><option value="mind">Bem-estar</option><option value="study">Estudo</option><option value="other">Outro</option></select></div>
+      </div>
+      <div class="form-row" id="quantityFields" style="display:none">
+        <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8"></div>
+        <div class="field"><label for="habitUnit">Unidade</label><input id="habitUnit" maxlength="12" placeholder="copos"></div>
+      </div>
+      <div class="field">
+        <label for="frequencyType">Frequência</label>
+        <select id="frequencyType">
+          <option value="daily">Todos os dias</option>
+          <option value="specific">Dias específicos</option>
+          <option value="weekly">Meta de dias por semana</option>
+        </select>
+      </div>
+      <div class="field" id="specificDaysField" style="display:none">
+        <label>Dias da semana</label>
+        <div class="frequency-days">
+          <label><input type="checkbox" name="frequencyDay" value="0">Dom</label>
+          <label><input type="checkbox" name="frequencyDay" value="1">Seg</label>
+          <label><input type="checkbox" name="frequencyDay" value="2">Ter</label>
+          <label><input type="checkbox" name="frequencyDay" value="3">Qua</label>
+          <label><input type="checkbox" name="frequencyDay" value="4">Qui</label>
+          <label><input type="checkbox" name="frequencyDay" value="5">Sex</label>
+          <label><input type="checkbox" name="frequencyDay" value="6">Sáb</label>
+        </div>
+      </div>
+      <div class="field" id="weeklyGoalField" style="display:none">
+        <label for="weeklyGoal">Quantos dias por semana?</label>
+        <input id="weeklyGoal" type="number" min="1" max="7" value="3">
+        <p class="frequency-help">O hábito ficará disponível todos os dias até atingir a meta. A semana vai de domingo a sábado. A contagem reinicia no domingo.</p>
+      </div>
+      <button class="primary-btn" type="submit">Salvar hábito</button>
+      <button class="secondary-btn delete-btn" type="button" id="deleteHabit" style="display:none">Excluir hábito</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const icons={
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 17a2.5 2.5 0 0 1 2.5-2.5H20M8 7h7"/></svg>',
+ water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>',
+ move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="m8 22 2-7-3-3 3-5 4 3 4 1M10 15l5 2 2 5"/></svg>',
+ mind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M8 12h2l1-2 2 4 1-2h2"/></svg>',
+ study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5-10 5L2 8Z"/><path d="M6 10v6c3 3 9 3 12 0v-6M22 8v7"/></svg>',
+ other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+};
+const today=new Date(); today.setHours(0,0,0,0);
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let selectedDate=new Date(today);
+let habits=[
+ {id:1,name:'Ler',type:'binary',icon:'book',goal:1,unit:'vez',frequency:'daily',days:[],weeklyGoal:3},
+ {id:2,name:'Beber água',type:'quantity',icon:'water',goal:8,unit:'copos',frequency:'daily',days:[],weeklyGoal:3},
+ {id:3,name:'Caminhar',type:'binary',icon:'move',goal:1,unit:'vez',frequency:'weekly',days:[],weeklyGoal:3},
+ {id:4,name:'Estudar',type:'quantity',icon:'study',goal:30,unit:'min',frequency:'specific',days:[1,3,5],weeklyGoal:3}
+];
+let records={};
+const key=dateKey(today);
+records[key]={[1]:1,[2]:8,[3]:0,[4]:0};
+let editingId=null;
+let toastTimer;
+const $=id=>document.getElementById(id);
+const fmtDate=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
+const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).replace('.','');
+function getValue(id,date=selectedDate){return (records[dateKey(date)]||{})[id]||0}
+function startOfWeek(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d}
+function weeklyCount(h,date=selectedDate){const start=startOfWeek(date);let count=0;for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}return count}
+function completedDaily(h,date=selectedDate){const value=getValue(h.id,date);return h.type==='binary'?value>=1:value>=h.goal}
+function isScheduled(h,date=selectedDate){if(h.frequency==='specific')return (h.days||[]).includes(date.getDay());return true}
+function weeklyTargetReached(h,date=selectedDate){return h.frequency==='weekly'&&weeklyCount(h,date)>=h.weeklyGoal}
+function isAvailable(h,date=selectedDate){return isScheduled(h,date)&&!weeklyTargetReached(h,date)}
+
+function setValue(id,value,date=selectedDate){const k=dateKey(date);records[k]??={};records[k][id]=Math.max(0,value)}
+function completed(h,date=selectedDate){if(h.frequency==='weekly')return weeklyTargetReached(h,date);return completedDaily(h,date)}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1900)}
+function renderDates(){
+ const strip=$('dateStrip');strip.innerHTML='';
+ for(let i=-3;i<=3;i++){
+  const d=new Date(today);d.setDate(today.getDate()+i);
+  const b=document.createElement('button');b.className='day'+(dateKey(d)===dateKey(selectedDate)?' selected':'');
+  const wd=fmtShort(d).slice(0,3);b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot"></i>`;
+  const dayRecords=records[dateKey(d)]||{};if(Object.values(dayRecords).some(v=>v>0))b.classList.add('has-record');
+  b.addEventListener('click',()=>{selectedDate=new Date(d);renderToday()});strip.appendChild(b);
+ }
+ $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
+}
+function renderToday(){
+ renderDates();
+ const list=$('habitList');list.innerHTML='';
+ let done=0;
+ habits.forEach(h=>{
+  if(!isScheduled(h,selectedDate))return;
+  const value=getValue(h.id);const weekly=h.frequency==='weekly';const count=weekly?weeklyCount(h,selectedDate):0;
+  const reached=weekly&&count>=h.weeklyGoal;const isDone=weekly?(reached||completedDaily(h)):completedDaily(h);if(isDone)done++;
+  const el=document.createElement('article');el.className='habit'+(isDone?' done':'');
+  let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`${Math.min(value,h.goal)} de ${h.goal} ${h.unit}`;
+  if(h.frequency==='specific')meta+=' · Dias definidos';
+  let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir">−</button><span class="qty-value">${value} ${h.unit}</span><button type="button" data-qty="1" aria-label="Aumentar">+</button></div>`:'';
+  const disabled=reached?'disabled':'';
+  el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div></div><div class="habit-actions">${controls}<button class="check" type="button" aria-label="${isDone?'Meta semanal atingida':'Concluir'}" ${disabled}>${icons.check}</button></div>`;
+  el.querySelector('.check').addEventListener('click',()=>{if(reached)return;if(weekly){setValue(h.id,completedDaily(h)?0:(h.type==='quantity'?h.goal:1))}else if(h.type==='binary'){setValue(h.id,isDone?0:1)}else{setValue(h.id,isDone?Math.max(0,h.goal-1):h.goal)}renderToday();showToast(weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Registro desfeito':'Hábito concluído')});
+  el.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>{setValue(h.id,Math.min(h.goal,Math.max(0,value+Number(btn.dataset.qty))));renderToday()}));
+  el.querySelector('.habit-info').addEventListener('click',()=>openModal(h.id));
+  list.appendChild(el);
+ });
+ if(!list.children.length)list.innerHTML=habits.length?'<div class="empty">Nenhum hábito previsto para este dia.<br>Você pode manter seu ritmo amanhã.</div>':'<div class="empty">Você ainda não adicionou hábitos.<br>Comece com uma ação pequena.</div>';
+ const visibleHabits=habits.filter(h=>isScheduled(h,selectedDate)).length;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
+ $('progressPercent').textContent=pct+'%';$('progressFill').style.width=pct+'%';
+ $('progressCount').textContent=`${done} de ${visibleHabits} hábitos concluídos`;
+ $('remainingCount').textContent=visibleHabits-done===0?'Tudo concluído':`Faltam ${visibleHabits-done}`;
+ $('progressMessage').textContent=pct===100?'Você concluiu tudo por hoje.':pct>=50?'Você está no caminho.':'Cada passo conta.';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderEvolution(){
+ const hm=$('heatmap');hm.innerHTML='';
+ const start=new Date(today.getFullYear(),today.getMonth(),1);const offset=(start.getDay()+6)%7;
+ for(let i=0;i<offset;i++){const x=document.createElement('i');x.className='heat';x.style.visibility='hidden';hm.appendChild(x)}
+ const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();let active=0,total=0,completedTotal=0;
+ for(let n=1;n<=days;n++){
+  const d=new Date(today.getFullYear(),today.getMonth(),n);const vals=records[dateKey(d)]||{};const v=Object.values(vals).filter(x=>x>0).length;const ratio=habits.length?v/habits.length:0;
+  const x=document.createElement('i');x.className='heat'+(ratio>=.9?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');x.title=`${n}: ${v} registros`;hm.appendChild(x);
+  if(n<=today.getDate()){if(v>0)active++;completedTotal+=v;total+=habits.length}
+ }
+ $('activeDays').textContent=active;$('monthRate').textContent=(total?Math.round(completedTotal/total*100):0)+'%';
+ const bars=$('weekBars');bars.innerHTML='';
+ for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const vals=records[dateKey(d)]||{};const count=habits.filter(h=>completed(h,d)).length;const pct=habits.length?count/habits.length*100:0;
+  const col=document.createElement('div');col.className='bar-col';col.innerHTML=`<div class="bar ${i===0?'today':''}" style="height:${Math.max(4,pct)}%"></div><span class="bar-label">${fmtShort(d).slice(0,3)}</span>`;bars.appendChild(col)}
+ const stats=$('habitStats');stats.innerHTML='';
+ habits.forEach(h=>{let count=0;for(let i=0;i<today.getDate();i++){const d=new Date(today.getFullYear(),today.getMonth(),i+1);if(completed(h,d))count++}
+  const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px';row.innerHTML=`<span style="font-weight:700;color:var(--pine)">${escapeHtml(h.name)}</span><span style="color:var(--muted)">${count} dias</span>`;stats.appendChild(row)});
+}
+function switchView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name==='evolution')renderEvolution();
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+function openModal(id=null){
+ editingId=id;const h=habits.find(x=>x.id===id);
+ $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';
+ $('habitType').value=h?.type||'binary';$('habitIcon').value=h?.icon||'other';$('habitGoal').value=h?.goal||8;$('habitUnit').value=h?.unit||'';
+ $('frequencyType').value=h?.frequency||'daily';$('weeklyGoal').value=h?.weeklyGoal||3;
+ document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.checked=(h?.days||[]).includes(Number(c.value)));
+ $('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none';$('deleteHabit').style.display=h?'block':'none';updateFrequencyFields();
+ $('modalBackdrop').classList.add('open');setTimeout(()=>$('habitName').focus(),100);
+}
+function closeModal(){$('modalBackdrop').classList.remove('open')}
+$('addBtn').addEventListener('click',()=>openModal());
+$('manageBtn').addEventListener('click',()=>showToast('Toque no nome de um hábito para editar'));
+$('closeModal').addEventListener('click',closeModal);
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
+$('habitType').addEventListener('change',()=>{$('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none'});
+function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none'}
+$('frequencyType').addEventListener('change',updateFrequencyFields);
+$('habitForm').addEventListener('submit',e=>{
+ e.preventDefault();const name=$('habitName').value.trim();if(!name)return;
+ const type=$('habitType').value;const frequency=$('frequencyType').value;const days=[...document.querySelectorAll('input[name="frequencyDay"]:checked')].map(c=>Number(c.value));
+ if(frequency==='specific'&&!days.length){showToast('Selecione pelo menos um dia');return}
+ const data={name,type,icon:$('habitIcon').value,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
+ if(editingId){Object.assign(habits.find(h=>h.id===editingId),data);showToast('Hábito atualizado')}
+ else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
+ closeModal();renderToday();
+});
+$('deleteHabit').addEventListener('click',()=>{if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);closeModal();renderToday();showToast('Hábito excluído')});
+$('settingsBtn').addEventListener('click',()=>showToast('Configurações serão definidas em outra etapa'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+renderToday();renderEvolution();
+</script>
+</body>
+</html>
