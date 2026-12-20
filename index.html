@@ -841,9 +841,10 @@ $('previousEvolutionMonth').addEventListener('click',()=>{evolutionMonth.setMont
 $('nextEvolutionMonth').addEventListener('click',()=>{if(evolutionMonth.getFullYear()===today.getFullYear()&&evolutionMonth.getMonth()===today.getMonth())return;evolutionMonth.setMonth(evolutionMonth.getMonth()+1);renderEvolution()});
 
 let modalTrigger=null;
+function getHabitStartDateValue(h){if(!h)return dateKey(today);if(h.startDate)return h.startDate;const firstRecord=Object.keys(records).filter(k=>Number((records[k]||{})[h.id])>0).sort()[0];return firstRecord||dateKey(today)}
 function openModal(id=null){
  modalTrigger=document.activeElement;editingId=id;const h=habits.find(x=>x.id===id);
- $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;$('habitStartDate').value=h?.startDate||dateKey(today);
+ $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;$('habitStartDate').value=getHabitStartDateValue(h);
  $('habitType').value=h?.type||'binary';$('habitIcon').value=h?.icon||'other';$('habitGoal').value=h?.goal||8;$('habitUnit').value=h?.unit||'';
  $('frequencyType').value=h?.frequency||'daily';$('weeklyGoal').value=h?.weeklyGoal||3;
  document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.checked=(h?.days||[]).includes(Number(c.value)));
