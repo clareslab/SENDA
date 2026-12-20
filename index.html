@@ -150,6 +150,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .settings-section{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:16px;margin:14px 0}
 .settings-section h2{font-size:14px;color:var(--pine);margin:0 0 7px}.settings-section p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
 .danger-btn{width:100%;border:1px solid rgba(163,76,53,.3);border-radius:13px;background:rgba(163,76,53,.06);color:#A34C35;padding:13px;font-size:12px;font-weight:800;margin-top:12px}
+.confirm-backdrop{z-index:40;align-items:center}
+.confirm-modal{width:min(100%,390px);background:var(--surface);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.confirm-modal h3{margin:0 0 9px;color:var(--pine);font-size:17px}
+.confirm-modal p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.confirm-actions{display:flex;gap:9px;margin-top:20px}
+.confirm-actions button{flex:1;margin:0}
+.confirm-actions .danger-confirm{background:#A34C35;color:#fff;border:0;border-radius:13px;padding:13px;font-size:12px;font-weight:800}
 .settings-back{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 0;margin:0 0 8px}
 @media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:28px;background:var(--sand);box-shadow:var(--shadow);padding-top:26px}.bottom-nav{bottom:20px;border:1px solid var(--line);border-radius:0 0 28px 28px}}
 @media(max-width:360px){.app{padding-left:13px;padding-right:13px}.habit{padding:11px 9px;gap:8px}.habit-icon{width:37px;height:37px}.qty-control{gap:3px}.qty-control button{width:25px;height:25px}}
@@ -275,6 +282,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 </div>
 <div class="modal-backdrop calendar-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><section class="calendar-modal"><div class="calendar-month-head"><button id="calendarPrev" type="button" aria-label="Mês anterior">‹</button><strong id="calendarTitle"></strong><button id="calendarNext" type="button" aria-label="Próximo mês">›</button></div><div class="calendar-grid" id="calendarGrid"></div><button class="secondary-btn" id="calendarClose" type="button">Fechar calendário</button></section></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop confirm-backdrop" id="confirmBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><section class="confirm-modal"><h3 id="confirmTitle">Confirmar ação</h3><p id="confirmMessage"></p><div class="confirm-actions"><button class="secondary-btn" id="confirmCancel" type="button">Cancelar</button><button class="danger-confirm" id="confirmAccept" type="button">Confirmar</button></div></section></div>
 
 <script>
 const icons={
@@ -358,6 +366,7 @@ function persistState(){
 let editingId=null;
 let toastTimer;
 let completionFeedback=null;
+let pendingConfirmation=null;
 const $=id=>document.getElementById(id);
 const fmtDate=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(d);
 const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).replace('.','');
@@ -637,13 +646,19 @@ $('habitForm').addEventListener('submit',e=>{
  else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
  persistState();closeModal();renderToday();
 });
-$('deleteHabit').addEventListener('click',()=>{if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')});
+function deleteCurrentHabit(){if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')}
+$('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Excluir hábito?','O hábito '+(h?.name||'selecionado')+' e todos os seus registros serão removidos. Esta ação não pode ser desfeita.','Excluir',deleteCurrentHabit)});
 function renderSettings(){const days=Object.keys(records).filter(k=>Object.values(records[k]||{}).some(v=>Number(v)>0)).length;$('settingsDataSummary').textContent=`${habits.length} hábitos cadastrados · ${days} dias com registros · ${calculatePoints()} pontos acumulados.`}
-function clearHistory(){if(!window.confirm('Apagar todo o histórico? Os hábitos cadastrados serão preservados. Esta ação não pode ser desfeita.'))return;records={};unlockedAchievements=[];persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})}
+function clearHistory(){openConfirmation('Apagar histórico completo?','Todos os registros, pontos e conquistas serão apagados. Seus hábitos, metas e frequências serão preservados. Esta ação não pode ser desfeita.','Apagar histórico',()=>{records={};unlockedAchievements=[];persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})})}
 $('settingsBtn').addEventListener('click',()=>{renderSettings();switchView('settings')});
 $('settingsBack').addEventListener('click',()=>switchView('today'));
 $('clearHistoryBtn').addEventListener('click',clearHistory);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeCalendar()}});
+function openConfirmation(title,message,label,action){pendingConfirmation=action;$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=label;$('confirmBackdrop').classList.add('open');$('confirmCancel').focus()}
+function closeConfirmation(){pendingConfirmation=null;$('confirmBackdrop').classList.remove('open')}
+$('confirmCancel').addEventListener('click',closeConfirmation);
+$('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeConfirmation()});
+$('confirmAccept').addEventListener('click',()=>{const action=pendingConfirmation;closeConfirmation();if(action)action()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeConfirmation();closeModal();closeCalendar()}});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
 </script>
