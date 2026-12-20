@@ -313,6 +313,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
             <option value="specific">Dias específicos</option>
             <option value="weekly">Meta de dias por semana</option>
           </select>
+          <p class="frequency-help" id="frequencyHelp" aria-live="polite">O hábito aparecerá todos os dias.</p>
         </div>
         <div class="field" id="specificDaysField" style="display:none">
           <label>Dias da semana</label>
@@ -329,7 +330,6 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="field" id="weeklyGoalField" style="display:none">
           <label for="weeklyGoal">Quantos dias por semana?</label>
           <input id="weeklyGoal" type="number" min="1" max="7" value="3">
-          <p class="frequency-help">O hábito ficará disponível todos os dias até atingir a meta. A semana vai de domingo a sábado. A contagem reinicia no domingo.</p>
         </div>
       </section>
       <button class="primary-btn" type="submit">Salvar hábito</button>
@@ -818,7 +818,7 @@ $('addBtn').addEventListener('click',()=>openModal());
 $('closeModal').addEventListener('click',closeModal);
 $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
 $('habitType').addEventListener('change',()=>{$('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none'});
-function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none'}
+function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none';$('frequencyHelp').textContent=f==='specific'?'O hábito aparecerá somente nos dias da semana que você selecionar.':f==='weekly'?'O hábito ficará disponível até atingir a meta. A semana vai de domingo a sábado e a contagem reinicia no domingo.':'O hábito aparecerá todos os dias.'}
 $('frequencyType').addEventListener('change',updateFrequencyFields);
 $('habitForm').addEventListener('submit',e=>{
  e.preventDefault();const name=$('habitName').value.trim();if(!name)return;
