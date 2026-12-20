@@ -321,13 +321,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     <div class="modal-head"><h3 id="modalTitle">Novo hábito</h3><button class="close" id="closeModal" aria-label="Fechar">×</button></div>
     <form id="habitForm">
       <section class="form-section" aria-labelledby="identitySectionTitle">
-        <div class="form-section-head"><h4 id="identitySectionTitle">Identificação</h4><p>Defina o nome e a categoria do hábito.</p></div>
+        <div class="form-section-head"><h4 id="identitySectionTitle">Identificação</h4></div>
         <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" aria-describedby="habitNameError" required><p class="frequency-error" id="habitNameError" role="alert" hidden>Informe um nome para o hábito.</p></div>
         <div class="field"><label for="habitIcon">Categoria</label><select id="habitIcon"><option value="book">Leitura</option><option value="water">Água</option><option value="move">Movimento</option><option value="mind">Bem-estar</option><option value="study">Estudo</option><option value="other">Outro</option></select></div>
-        <div class="field"><label for="habitStartDate">Data de início</label><input id="habitStartDate" type="date" required><p class="frequency-help">O hábito será considerado a partir desta data.</p></div>
+        <div class="field"><label for="habitStartDate">Data de início</label><input id="habitStartDate" type="date" required></div>
       </section>
       <section class="form-section" aria-labelledby="trackingSectionTitle">
-        <div class="form-section-head"><h4 id="trackingSectionTitle">Acompanhamento</h4><p>Escolha como deseja registrar o hábito.</p></div>
+        <div class="form-section-head"><h4 id="trackingSectionTitle">Acompanhamento</h4></div>
         <div class="field"><label for="habitType">Tipo de registro</label><select id="habitType"><option value="binary">Concluir (sim/não)</option><option value="quantity">Quantidade</option></select></div>
         <div class="form-row" id="quantityFields" style="display:none">
           <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8" aria-describedby="habitGoalHelp"><p class="frequency-help" id="habitGoalHelp">Quanto você deseja alcançar por dia?</p></div>
@@ -335,7 +335,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         </div>
       </section>
       <section class="form-section" aria-labelledby="frequencySectionTitle">
-        <div class="form-section-head"><h4 id="frequencySectionTitle">Frequência</h4><p>Defina quando o hábito deve aparecer.</p></div>
+        <div class="form-section-head"><h4 id="frequencySectionTitle">Frequência</h4></div>
         <div class="field">
           <label for="frequencyType">Repetição</label>
           <select id="frequencyType">
