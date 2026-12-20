@@ -160,7 +160,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-2.5-7-6-7-10a5 5 0 0 1 10 0c0 4-1 7-3 10Z"/><path d="M12 20c0-5 2-8 7-11"/></svg></div>
       <span>ritmo<span style="color:var(--pumpkin)">.</span></span>
     </div>
-    <button class="icon-btn" id="settingsBtn" aria-label="Configurações" title="Configurações (demonstração)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
   </header>
 
   <main>
@@ -171,9 +171,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <button class="calendar-open" id="calendarBtn" type="button">Abrir calendário completo ↗</button>
       <div class="date-strip" id="dateStrip" aria-label="Selecionar dia"></div>
       <section class="progress-card">
-        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Você está no caminho.</div></div><div class="progress-number" id="progressPercent">50%</div></div>
+        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Você está no caminho.</div></div><div class="progress-number" id="progressPercent">0%</div></div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-foot"><span id="progressCount">2 de 4 hábitos concluídos</span><span id="remainingCount">Faltam 2</span></div>
+        <div class="progress-foot"><span id="progressCount">0 de 0 hábitos concluídos</span><span id="remainingCount">Faltam 0</span></div>
       </section>
       <div class="section-head"><h2>Seus hábitos</h2><button class="text-btn" id="manageBtn">Gerenciar</button></div>
       <div class="habit-list" id="habitList"></div>
@@ -184,13 +184,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     <section class="view" id="view-evolution">
       <div class="eyebrow">VISÃO GERAL</div><h1>Sua evolução.</h1><p class="subtitle">O progresso aparece quando você olha para trás.</p>
       <div class="stats-grid" style="margin-top:22px">
-        <div class="stat"><strong id="monthRate">78%</strong><span>Conclusão no mês</span></div>
-        <div class="stat"><strong id="activeDays">18</strong><span>Dias com registros</span></div>
+        <div class="stat"><strong id="monthRate">0%</strong><span>Conclusão no mês</span></div>
+        <div class="stat"><strong id="activeDays">0</strong><span>Dias com registros</span></div>
       </div>
       <div class="panel"><h3 class="panel-title">Consistência no mês</h3><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
-      <p class="note">Os dados desta demonstração são fictícios e servem apenas para testar a interface.</p>
+      
     </section>
 
     <section class="view" id="view-achievements">
@@ -278,12 +278,7 @@ const icons={
 const today=new Date(); today.setHours(0,0,0,0);
 const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let selectedDate=new Date(today);
-let habits=[
- {id:1,name:'Ler',type:'binary',icon:'book',goal:1,unit:'vez',frequency:'daily',days:[],weeklyGoal:3},
- {id:2,name:'Beber água',type:'quantity',icon:'water',goal:8,unit:'copos',frequency:'daily',days:[],weeklyGoal:3},
- {id:3,name:'Caminhar',type:'binary',icon:'move',goal:1,unit:'vez',frequency:'weekly',days:[],weeklyGoal:3},
- {id:4,name:'Estudar',type:'quantity',icon:'study',goal:30,unit:'min',frequency:'specific',days:[1,3,5],weeklyGoal:3}
-];
+let habits=[];
 let records={};
 let unlockedAchievements=[];
 
@@ -503,23 +498,92 @@ function renderToday(){
  $('progressMessage').textContent=pct===100?'Você concluiu tudo por hoje.':pct>=50?'Você está no caminho.':'Cada passo conta.';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function weeklyCompletedBefore(h,date){
+ const start=startOfWeek(date);let count=0;
+ for(let i=0;i<date.getDay();i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);
+  if(completedDaily(h,d))count++;
+ }
+ return count;
+}
+function isExpectedOnDate(h,date){
+ if(h.frequency==='specific')return (h.days||[]).includes(date.getDay());
+ if(h.frequency==='weekly')return weeklyCompletedBefore(h,date)<h.weeklyGoal;
+ return true;
+}
+function dayEvolution(date){
+ const expected=habits.filter(h=>isExpectedOnDate(h,date));
+ const completed=expected.filter(h=>completedDaily(h,date));
+ return {expected:expected.length,completed:completed.length};
+}
 function renderEvolution(){
  const hm=$('heatmap');hm.innerHTML='';
- const start=new Date(today.getFullYear(),today.getMonth(),1);const offset=(start.getDay()+6)%7;
- for(let i=0;i<offset;i++){const x=document.createElement('i');x.className='heat';x.style.visibility='hidden';hm.appendChild(x)}
- const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();let active=0,total=0,completedTotal=0;
- for(let n=1;n<=days;n++){
-  const d=new Date(today.getFullYear(),today.getMonth(),n);const vals=records[dateKey(d)]||{};const v=Object.values(vals).filter(x=>x>0).length;const ratio=habits.length?v/habits.length:0;
-  const x=document.createElement('i');x.className='heat'+(ratio>=.9?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');x.title=`${n}: ${v} registros`;hm.appendChild(x);
-  if(n<=today.getDate()){if(v>0)active++;completedTotal+=v;total+=habits.length}
+ const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
+ const offset=(monthStart.getDay()+6)%7;
+ for(let i=0;i<offset;i++){
+  const x=document.createElement('i');x.className='heat';x.style.visibility='hidden';hm.appendChild(x);
  }
- $('activeDays').textContent=active;$('monthRate').textContent=(total?Math.round(completedTotal/total*100):0)+'%';
+ const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+ let active=0,monthlyExpected=0,monthlyCompleted=0;
+ const weeklyTotals=new Map();
+ for(let n=1;n<=days;n++){
+  const d=new Date(today.getFullYear(),today.getMonth(),n);
+  const inPeriod=n<=today.getDate();
+  const metrics=dayEvolution(d);
+  const ratio=metrics.expected?metrics.completed/metrics.expected:0;
+  const x=document.createElement('i');
+  x.className='heat'+(ratio>=.9&&metrics.expected?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');
+  x.title=`${n}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`;
+  hm.appendChild(x);
+  if(!inPeriod)continue;
+  if(metrics.completed>0)active++;
+  habits.forEach(h=>{
+   if(h.frequency==='weekly'){
+    const week=dateKey(startOfWeek(d));
+    if(!weeklyTotals.has(h.id+'|'+week))weeklyTotals.set(h.id+'|'+week,{habit:h,days:0,done:0});
+    const item=weeklyTotals.get(h.id+'|'+week);
+    item.days++;
+    if(completedDaily(h,d))item.done++;
+   }else if(isScheduled(h,d)){
+    monthlyExpected++;
+    if(completedDaily(h,d))monthlyCompleted++;
+   }
+  });
+ }
+ weeklyTotals.forEach(item=>{
+  const target=Math.min(item.habit.weeklyGoal,item.days);
+  monthlyExpected+=target;
+  monthlyCompleted+=Math.min(target,item.done);
+ });
+ $('activeDays').textContent=active;
+ $('monthRate').textContent=(monthlyExpected?Math.round(monthlyCompleted/monthlyExpected*100):0)+'%';
+
  const bars=$('weekBars');bars.innerHTML='';
- for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const vals=records[dateKey(d)]||{};const count=habits.filter(h=>completed(h,d)).length;const pct=habits.length?count/habits.length*100:0;
-  const col=document.createElement('div');col.className='bar-col';col.innerHTML=`<div class="bar ${i===0?'today':''}" style="height:${Math.max(4,pct)}%"></div><span class="bar-label">${fmtShort(d).slice(0,3)}</span>`;bars.appendChild(col)}
+ for(let i=6;i>=0;i--){
+  const d=new Date(today);d.setDate(today.getDate()-i);
+  const metrics=dayEvolution(d);
+  const pct=metrics.expected?metrics.completed/metrics.expected*100:0;
+  const col=document.createElement('div');col.className='bar-col';
+  col.innerHTML=`<div class="bar ${i===0?'today':''}" style="height:${Math.max(0,pct)}%"></div><span class="bar-label">${fmtShort(d).slice(0,3)}</span>`;
+  col.title=metrics.expected?`${metrics.completed} de ${metrics.expected} hábitos previstos`:'Sem hábitos previstos';
+  bars.appendChild(col);
+ }
  const stats=$('habitStats');stats.innerHTML='';
- habits.forEach(h=>{let count=0;for(let i=0;i<today.getDate();i++){const d=new Date(today.getFullYear(),today.getMonth(),i+1);if(completed(h,d))count++}
-  const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px';row.innerHTML=`<span style="font-weight:700;color:var(--pine)">${escapeHtml(h.name)}</span><span style="color:var(--muted)">${count} dias</span>`;stats.appendChild(row)});
+ if(!habits.length){
+  stats.innerHTML='<div class="empty">Adicione um hábito para acompanhar sua evolução.</div>';
+  return;
+ }
+ habits.forEach(h=>{
+  let count=0;
+  for(let n=1;n<=today.getDate();n++){
+   const d=new Date(today.getFullYear(),today.getMonth(),n);
+   if(isScheduled(h,d)&&completedDaily(h,d))count++;
+  }
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px';
+  row.innerHTML=`<span style="font-weight:700;color:var(--pine)">${escapeHtml(h.name)}</span><span style="color:var(--muted)">${count} dias concluídos</span>`;
+  stats.appendChild(row);
+ });
 }
 function switchView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
