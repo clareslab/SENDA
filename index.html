@@ -596,11 +596,11 @@ function renderToday(){
   const reached=weekly&&count>=h.weeklyGoal;const isDone=completedDaily(h,activeDate);
   const el=document.createElement('article');el.className='habit'+(isDone?' done':'')+(reached?' weekly-reached':'');
   if(completionFeedback&&completionFeedback.id===h.id&&completionFeedback.date===dateKey(activeDate)){el.classList.add('just-completed');completionFeedback=null;}
-  let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`${Math.min(value,h.goal)} de ${h.goal} ${h.unit}`;
+  let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`Meta diária: ${h.goal} ${escapeHtml(h.unit)}`;
   const quantityProgress=h.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(h.name)}" aria-valuemin="0" aria-valuemax="${h.goal}" aria-valuenow="${Math.min(value,h.goal)}"><span style="width:${Math.min(100,value/h.goal*100)}%"></span></div>`:'';
   if(h.frequency==='specific')meta+=' · Dias definidos';
   const status=reached?'<span class="habit-status">Meta semanal atingida</span>':isDone?'<span class="habit-status completed">Concluído</span>':'';
-  let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value">${value} ${h.unit}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
+  let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value" aria-live="polite">${Math.min(value,h.goal)} / ${h.goal} ${escapeHtml(h.unit)}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
   const disabled=reached||isFuture?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
   el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${controls}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button><button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
