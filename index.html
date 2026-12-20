@@ -109,6 +109,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
 .evolution-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .evolution-month-head .panel-title{margin:0}
+.evolution-help{margin:-7px 0 12px;font-size:11px;line-height:1.45;color:var(--muted)}
 .evolution-month-nav{display:flex;align-items:center;gap:8px}
 .evolution-month-nav strong{font-size:11px;color:var(--pine);min-width:76px;text-align:center;text-transform:capitalize}
 .evolution-month-nav button{width:28px;height:28px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--pine);font-size:18px;line-height:1}
@@ -257,7 +258,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="stat"><strong id="monthRate">0%</strong><span>Conclusão no mês</span></div>
         <div class="stat"><strong id="activeDays">0</strong><span>Dias com registros</span></div>
       </div>
-      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span><span class="no-plan-key"></span><span>Sem hábitos previstos</span></div></div>
+      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><p class="evolution-help">Cada quadrado representa um dia. A intensidade da cor indica a proporção de hábitos concluídos entre os previstos.</p><div class="heatmap-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span><span class="no-plan-key"></span><span>Sem hábitos previstos</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
       <div class="panel"><h3 class="panel-title">Comparativo semanal</h3><div class="stats-grid"><div class="stat"><strong id="currentWeekRate">0%</strong><span>Esta semana</span></div><div class="stat"><strong id="previousWeekRate">0%</strong><span>Semana anterior</span></div></div><p id="weekComparisonNote" class="subtitle" style="margin-top:12px">Comparação até o mesmo dia da semana.</p></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
