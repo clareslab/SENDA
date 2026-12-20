@@ -799,7 +799,7 @@ function renderEvolution(){
   }
   const rate=expected?Math.round(done/expected*100):0;
   const row=document.createElement('div');row.className='habit-stat';
-  row.innerHTML=`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">${done}/${expected} · ${rate}%</span></div><div class="habit-stat-track" role="progressbar" aria-label="Conclusão de ${escapeHtml(h.name)} no mês" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}"><div class="habit-stat-fill" style="width:${rate}%"></div></div>`;
+  row.innerHTML=expected?`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">${done}/${expected} · ${rate}%</span></div><div class="habit-stat-track" role="progressbar" aria-label="Conclusão de ${escapeHtml(h.name)} no mês" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}"><div class="habit-stat-fill" style="width:${rate}%"></div></div>`:`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">Sem dias previstos</span></div>`;
   stats.appendChild(row);
  });
 }
