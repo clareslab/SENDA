@@ -610,7 +610,7 @@ function renderToday(){
  });
  if(!list.children.length)list.innerHTML=habits.length?'<div class="empty">Nenhum hábito previsto para este dia.<br>Você pode manter seu ritmo amanhã.</div>':'<div class="empty">Você ainda não adicionou hábitos.<br>Comece com uma ação pequena.</div>';
  const dayMetrics=dayEvolution(activeDate);const visibleHabits=dayMetrics.expected,done=dayMetrics.completed;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
- $('progressPercent').textContent=pct+'%';$('progressFill').style.width=pct+'%';
+ $('progressPercent').textContent=visibleHabits?pct+'%':'—';$('progressFill').style.width=pct+'%';
  if(!visibleHabits){
   $('progressCount').textContent=habits.length?'Nenhum hábito previsto':'Nenhum hábito cadastrado';
   $('remainingCount').textContent='Sem atividades previstas';
