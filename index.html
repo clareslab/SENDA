@@ -871,7 +871,7 @@ function closeConfirmation(){pendingConfirmation=null;$('confirmBackdrop').class
 $('confirmCancel').addEventListener('click',closeConfirmation);
 $('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeConfirmation()});
 $('confirmAccept').addEventListener('click',()=>{const action=pendingConfirmation;closeConfirmation();if(action)action()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeConfirmation();closeModal();closeCalendar()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('confirmBackdrop').classList.contains('open'))closeConfirmation();else{closeModal();closeCalendar()}}});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
 </script>
