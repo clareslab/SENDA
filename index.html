@@ -175,6 +175,11 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .modal-head h3{margin:0;color:var(--pine);font-size:18px;letter-spacing:-.03em}
 .close{border:0;background:var(--surface-2);color:var(--pine);width:32px;height:32px;border-radius:10px;font-size:19px}
+.form-section{padding:2px 0 13px;margin:0 0 13px;border-bottom:1px solid var(--line)}
+.form-section:last-of-type{border-bottom:0;margin-bottom:4px;padding-bottom:0}
+.form-section-head{margin:0 0 10px}
+.form-section-head h4{margin:0;color:var(--pine);font-size:12px;font-weight:850}
+.form-section-head p{margin:3px 0 0;color:var(--muted);font-size:10px;line-height:1.4}
 .field{display:flex;flex-direction:column;gap:7px;margin:13px 0}
 .field label{font-size:11px;font-weight:800;color:var(--muted)}
 .field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--white);color:var(--ink);outline:none}
@@ -286,40 +291,47 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
   <div class="modal">
     <div class="modal-head"><h3 id="modalTitle">Novo hábito</h3><button class="close" id="closeModal" aria-label="Fechar">×</button></div>
     <form id="habitForm">
-      <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" required></div>
-      <div class="form-row">
-        <div class="field"><label for="habitType">Tipo de registro</label><select id="habitType"><option value="binary">Concluir (sim/não)</option><option value="quantity">Quantidade</option></select></div>
+      <section class="form-section" aria-labelledby="identitySectionTitle">
+        <div class="form-section-head"><h4 id="identitySectionTitle">Identificação</h4><p>Defina o nome e a categoria do hábito.</p></div>
+        <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" required></div>
         <div class="field"><label for="habitIcon">Categoria</label><select id="habitIcon"><option value="book">Leitura</option><option value="water">Água</option><option value="move">Movimento</option><option value="mind">Bem-estar</option><option value="study">Estudo</option><option value="other">Outro</option></select></div>
-      </div>
-      <div class="form-row" id="quantityFields" style="display:none">
-        <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8"></div>
-        <div class="field"><label for="habitUnit">Unidade</label><input id="habitUnit" maxlength="12" placeholder="copos"></div>
-      </div>
-      <div class="field">
-        <label for="frequencyType">Frequência</label>
-        <select id="frequencyType">
-          <option value="daily">Todos os dias</option>
-          <option value="specific">Dias específicos</option>
-          <option value="weekly">Meta de dias por semana</option>
-        </select>
-      </div>
-      <div class="field" id="specificDaysField" style="display:none">
-        <label>Dias da semana</label>
-        <div class="frequency-days">
-          <label><input type="checkbox" name="frequencyDay" value="0">Dom</label>
-          <label><input type="checkbox" name="frequencyDay" value="1">Seg</label>
-          <label><input type="checkbox" name="frequencyDay" value="2">Ter</label>
-          <label><input type="checkbox" name="frequencyDay" value="3">Qua</label>
-          <label><input type="checkbox" name="frequencyDay" value="4">Qui</label>
-          <label><input type="checkbox" name="frequencyDay" value="5">Sex</label>
-          <label><input type="checkbox" name="frequencyDay" value="6">Sáb</label>
+      </section>
+      <section class="form-section" aria-labelledby="trackingSectionTitle">
+        <div class="form-section-head"><h4 id="trackingSectionTitle">Acompanhamento</h4><p>Escolha como deseja registrar o hábito.</p></div>
+        <div class="field"><label for="habitType">Tipo de registro</label><select id="habitType"><option value="binary">Concluir (sim/não)</option><option value="quantity">Quantidade</option></select></div>
+        <div class="form-row" id="quantityFields" style="display:none">
+          <div class="field"><label for="habitGoal">Meta diária</label><input id="habitGoal" type="number" min="1" max="999" value="8"></div>
+          <div class="field"><label for="habitUnit">Unidade</label><input id="habitUnit" maxlength="12" placeholder="copos"></div>
         </div>
-      </div>
-      <div class="field" id="weeklyGoalField" style="display:none">
-        <label for="weeklyGoal">Quantos dias por semana?</label>
-        <input id="weeklyGoal" type="number" min="1" max="7" value="3">
-        <p class="frequency-help">O hábito ficará disponível todos os dias até atingir a meta. A semana vai de domingo a sábado. A contagem reinicia no domingo.</p>
-      </div>
+      </section>
+      <section class="form-section" aria-labelledby="frequencySectionTitle">
+        <div class="form-section-head"><h4 id="frequencySectionTitle">Frequência</h4><p>Defina quando o hábito deve aparecer.</p></div>
+        <div class="field">
+          <label for="frequencyType">Repetição</label>
+          <select id="frequencyType">
+            <option value="daily">Todos os dias</option>
+            <option value="specific">Dias específicos</option>
+            <option value="weekly">Meta de dias por semana</option>
+          </select>
+        </div>
+        <div class="field" id="specificDaysField" style="display:none">
+          <label>Dias da semana</label>
+          <div class="frequency-days">
+            <label><input type="checkbox" name="frequencyDay" value="0">Dom</label>
+            <label><input type="checkbox" name="frequencyDay" value="1">Seg</label>
+            <label><input type="checkbox" name="frequencyDay" value="2">Ter</label>
+            <label><input type="checkbox" name="frequencyDay" value="3">Qua</label>
+            <label><input type="checkbox" name="frequencyDay" value="4">Qui</label>
+            <label><input type="checkbox" name="frequencyDay" value="5">Sex</label>
+            <label><input type="checkbox" name="frequencyDay" value="6">Sáb</label>
+          </div>
+        </div>
+        <div class="field" id="weeklyGoalField" style="display:none">
+          <label for="weeklyGoal">Quantos dias por semana?</label>
+          <input id="weeklyGoal" type="number" min="1" max="7" value="3">
+          <p class="frequency-help">O hábito ficará disponível todos os dias até atingir a meta. A semana vai de domingo a sábado. A contagem reinicia no domingo.</p>
+        </div>
+      </section>
       <button class="primary-btn" type="submit">Salvar hábito</button>
       <button class="secondary-btn delete-btn" type="button" id="deleteHabit" style="display:none">Excluir hábito</button>
     </form>
