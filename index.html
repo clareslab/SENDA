@@ -861,8 +861,9 @@ function deleteCurrentHabit(){if(!editingId)return;habits=habits.filter(h=>h.id!
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Excluir hábito?','O hábito '+(h?.name||'selecionado')+' e todos os seus registros serão removidos. Esta ação não pode ser desfeita.','Excluir',deleteCurrentHabit)});
 function renderSettings(){const days=Object.keys(records).filter(k=>Object.values(records[k]||{}).some(v=>Number(v)>0)).length;$('settingsDataSummary').textContent=`${habits.length} hábitos cadastrados · ${days} dias com registros · ${calculatePoints()} pontos acumulados.`}
 function clearHistory(){openConfirmation('Apagar histórico completo?','Todos os registros, pontos e conquistas serão apagados. Seus hábitos, metas e frequências serão preservados. Esta ação não pode ser desfeita.','Apagar histórico',()=>{records={};unlockedAchievements=[];achievementUnlockedDates={};persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})})}
-$('settingsBtn').addEventListener('click',()=>{renderSettings();switchView('settings')});
-$('settingsBack').addEventListener('click',()=>switchView('today'));
+let settingsReturnView='today';
+$('settingsBtn').addEventListener('click',()=>{const activeView=document.querySelector('.view.active');const currentView=activeView?.id.replace('view-','');if(currentView&&currentView!=='settings')settingsReturnView=currentView;renderSettings();switchView('settings')});
+$('settingsBack').addEventListener('click',()=>switchView(settingsReturnView));
 $('clearHistoryBtn').addEventListener('click',clearHistory);
 function openConfirmation(title,message,label,action){pendingConfirmation=action;$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=label;$('confirmBackdrop').classList.add('open');$('confirmCancel').focus()}
 function closeConfirmation(){pendingConfirmation=null;$('confirmBackdrop').classList.remove('open')}
