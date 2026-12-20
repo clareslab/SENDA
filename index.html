@@ -579,7 +579,7 @@ function renderEvolution(){
   let count=0;
   for(let n=1;n<=today.getDate();n++){
    const d=new Date(today.getFullYear(),today.getMonth(),n);
-   if(isScheduled(h,d)&&completedDaily(h,d))count++;
+   if(isExpectedOnDate(h,d)&&completedDaily(h,d))count++;
   }
   const row=document.createElement('div');
   row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px';
