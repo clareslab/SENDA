@@ -133,6 +133,12 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .achievement.unlocked .ach-icon{background:var(--pine);color:var(--sand)}
 .achievement.unlocked .ach-name{color:var(--pine)}
 .achievement.locked{opacity:.78}
+.achievement-overview{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:12px 14px;background:rgba(255,252,247,.62);border:1px solid rgba(30,74,61,.08);border-radius:14px}
+.achievement-overview-info{flex:1;min-width:0}
+.achievement-overview-label{font-size:11px;font-weight:750;color:var(--pine)}
+.achievement-overview-track{height:5px;margin-top:7px;background:var(--surface-2);border-radius:9px;overflow:hidden}
+.achievement-overview-fill{height:100%;width:0;background:var(--success);border-radius:9px;transition:width .25s ease}
+.achievement-overview-count{font-size:13px;font-weight:800;color:var(--pine);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ach-icon{width:43px;height:43px;border-radius:14px;background:#F4E4D5;color:var(--pumpkin);display:grid;place-items:center;flex:none}
 .ach-icon svg{width:21px;height:21px}
 .ach-info{flex:1;min-width:0}
@@ -244,6 +250,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
     <section class="view" id="view-achievements">
       <div class="eyebrow">SEU CAMINHO</div><h1>Conquistas.</h1><p class="subtitle">Cada pequena ação merece ser reconhecida.</p>
+      <div class="achievement-overview" aria-label="Progresso geral das conquistas"><div class="achievement-overview-info"><div class="achievement-overview-label" id="achievementOverviewLabel">Conquistas desbloqueadas</div><div class="achievement-overview-track" role="progressbar" aria-label="Progresso geral das conquistas" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="achievementOverviewProgress"><div class="achievement-overview-fill" id="achievementOverviewFill"></div></div></div><div class="achievement-overview-count" id="achievementOverviewCount">0/4</div></div>
       <div class="progress-card" style="margin-top:22px">
         <div class="progress-top"><div><div class="progress-label">Pontos acumulados</div><div style="font-size:12px;margin-top:5px">Sua constância em movimento</div></div><div class="progress-number" id="pointsTotal">0</div></div>
         <div class="progress-track"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
@@ -504,6 +511,13 @@ function renderAchievements(){
  $('pointsProgressLabel').textContent=`Faltam ${next-points} pontos`;
  $('pointsNext').textContent=`Marco: ${next} pontos`;
  const dates=completedHabitDates();
+ const unlockedCount=achievementDefinitions.filter(a=>unlockedAchievements.includes(a.id)).length;
+ const totalAchievements=achievementDefinitions.length;
+ $('achievementOverviewLabel').textContent=unlockedCount===totalAchievements?'Todas as conquistas desbloqueadas':'Conquistas desbloqueadas';
+ $('achievementOverviewCount').textContent=unlockedCount+'/'+totalAchievements;
+ $('achievementOverviewFill').style.width=(totalAchievements?unlockedCount/totalAchievements*100:0)+'%';
+ $('achievementOverviewProgress').setAttribute('aria-valuemax',totalAchievements);
+ $('achievementOverviewProgress').setAttribute('aria-valuenow',unlockedCount);
  const list=$('achievementsList');list.innerHTML='';
  achievementDefinitions.forEach(a=>{
   const unlocked=unlockedAchievements.includes(a.id);
