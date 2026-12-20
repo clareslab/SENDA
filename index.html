@@ -85,6 +85,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .done .habit-name{color:var(--pine)}
 .habit-status.completed{background:#DFE9DF;color:var(--pine)}
 .empty{padding:28px 18px;text-align:center;color:var(--muted);background:rgba(255,252,247,.5);border-radius:16px;font-size:13px}
+.empty strong{display:block;color:var(--pine);font-size:14px;margin-bottom:6px}.empty p{margin:0;font-size:12px;line-height:1.5}
 .add-habit{margin-top:12px;width:100%;border:1px dashed rgba(30,74,61,.3);border-radius:15px;padding:14px;background:transparent;color:var(--pine);font-size:13px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
 .add-habit span{font-size:20px;line-height:14px;color:var(--pumpkin)}
 .note{margin:22px 4px 0;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
@@ -611,13 +612,17 @@ function renderToday(){
   el.querySelector('.edit-habit').addEventListener('click',()=>openModal(h.id));
   list.appendChild(el);
  });
- if(!list.children.length)list.innerHTML=habits.length?'<div class="empty">Nenhum hábito previsto para este dia.<br>Você pode manter seu ritmo amanhã.</div>':'<div class="empty">Você ainda não adicionou hábitos.<br>Comece com uma ação pequena.</div>';
+ if(!list.children.length){
+  const emptyTitle=!habits.length?'Comece com um hábito':isFuture?'Dia ainda não iniciado':'Dia sem hábitos programados';
+  const emptyText=!habits.length?'Adicione uma atividade simples para começar a acompanhar sua rotina.':isFuture?'Esta data é apenas para consulta. Os registros ficam disponíveis no próprio dia.':'Sua frequência não prevê atividades para esta data. Seu próximo hábito aparecerá no dia programado.';
+  list.innerHTML=`<div class="empty"><strong>${emptyTitle}</strong><p>${emptyText}</p></div>`;
+ }
  const dayMetrics=dayEvolution(activeDate);const visibleHabits=dayMetrics.expected,done=dayMetrics.completed;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
  $('progressPercent').textContent=visibleHabits?pct+'%':'—';$('progressFill').style.width=pct+'%';
  if(!visibleHabits){
   $('progressCount').textContent=habits.length?'Nenhum hábito previsto':'Nenhum hábito cadastrado';
   $('remainingCount').textContent='Sem atividades previstas';
-  $('progressMessage').textContent=habits.length?'Dia livre de hábitos programados.':'Adicione um hábito para começar.';
+  $('progressMessage').textContent=!habits.length?'Adicione um hábito para começar.':isFuture?'Data futura: consulta sem registros.':'Dia livre de hábitos programados.';
  }else{
   $('progressCount').textContent=`${done} de ${visibleHabits} hábitos concluídos`;
   $('remainingCount').textContent=visibleHabits-done===0?'Tudo concluído':`Faltam ${visibleHabits-done}`;
