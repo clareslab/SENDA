@@ -86,8 +86,11 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .habit-status.completed{background:#DFE9DF;color:var(--pine)}
 .empty{padding:28px 18px;text-align:center;color:var(--muted);background:rgba(255,252,247,.5);border-radius:16px;font-size:13px}
 .empty strong{display:block;color:var(--pine);font-size:14px;margin-bottom:6px}.empty p{margin:0;font-size:12px;line-height:1.5}
-.add-habit{margin-top:12px;width:100%;border:1px dashed rgba(30,74,61,.3);border-radius:15px;padding:14px;background:transparent;color:var(--pine);font-size:13px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
-.add-habit span{font-size:20px;line-height:14px;color:var(--pumpkin)}
+.add-habit{margin-top:12px;width:100%;min-height:50px;border:1px solid var(--pine);border-radius:15px;padding:12px 16px;background:var(--pine);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 4px 12px rgba(30,74,61,.12);transition:transform .15s,background .15s}
+.add-habit span{width:24px;height:24px;border:1px solid rgba(255,255,255,.45);border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;color:#fff}
+.add-habit:active{transform:scale(.99);background:#163A30}
+.add-habit:focus-visible{outline:3px solid var(--pumpkin);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.add-habit{transition:none}}
 .note{margin:22px 4px 0;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
 .bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:rgba(248,245,239,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
 .nav-item{border:0;background:transparent;color:#89958D;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;font-size:10px;font-weight:700}
@@ -234,7 +237,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       </section>
       <div class="section-head"><h2>Seus hábitos</h2></div>
       <div class="habit-list" id="habitList"></div>
-      <button class="add-habit" id="addBtn"><span>＋</span> Adicionar hábito</button>
+      <button class="add-habit" id="addBtn" type="button"><span aria-hidden="true">＋</span> Adicionar hábito</button>
       <p class="note">Não precisa ser perfeito. Só precisa continuar.</p>
     </section>
 
