@@ -594,8 +594,9 @@ function renderDates(){
  $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
 }
 let calendarMonth=new Date(today.getFullYear(),today.getMonth(),1);
-function openCalendar(){calendarMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);renderCalendar();$('calendarBackdrop').classList.add('open')}
-function closeCalendar(){$('calendarBackdrop').classList.remove('open')}
+let calendarTrigger=null;
+function openCalendar(){calendarTrigger=document.activeElement;calendarMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);renderCalendar();$('calendarBackdrop').classList.add('open');$('calendarToday').focus()}
+function closeCalendar(restoreFocus=true){$('calendarBackdrop').classList.remove('open');const trigger=calendarTrigger;calendarTrigger=null;if(restoreFocus&&trigger?.isConnected&&typeof trigger.focus==='function')trigger.focus()}
 function renderCalendar(){
  const grid=$('calendarGrid');grid.innerHTML='';
  $('calendarTitle').textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(calendarMonth);
@@ -826,8 +827,9 @@ document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=
 $('previousEvolutionMonth').addEventListener('click',()=>{evolutionMonth.setMonth(evolutionMonth.getMonth()-1);renderEvolution()});
 $('nextEvolutionMonth').addEventListener('click',()=>{if(evolutionMonth.getFullYear()===today.getFullYear()&&evolutionMonth.getMonth()===today.getMonth())return;evolutionMonth.setMonth(evolutionMonth.getMonth()+1);renderEvolution()});
 
+let modalTrigger=null;
 function openModal(id=null){
- editingId=id;const h=habits.find(x=>x.id===id);
+ modalTrigger=document.activeElement;editingId=id;const h=habits.find(x=>x.id===id);
  $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;
  $('habitType').value=h?.type||'binary';$('habitIcon').value=h?.icon||'other';$('habitGoal').value=h?.goal||8;$('habitUnit').value=h?.unit||'';
  $('frequencyType').value=h?.frequency||'daily';$('weeklyGoal').value=h?.weeklyGoal||3;
@@ -835,7 +837,7 @@ function openModal(id=null){
  $('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none';$('deleteHabit').style.display=h?'block':'none';updateFrequencyFields();
  $('modalBackdrop').classList.add('open');setTimeout(()=>$('habitName').focus(),100);
 }
-function closeModal(){$('modalBackdrop').classList.remove('open')}
+function closeModal(restoreFocus=true){$('modalBackdrop').classList.remove('open');const trigger=modalTrigger;modalTrigger=null;if(restoreFocus&&trigger?.isConnected&&typeof trigger.focus==='function')trigger.focus()}
 $('addBtn').addEventListener('click',()=>openModal());
 
 $('closeModal').addEventListener('click',closeModal);
@@ -872,7 +874,27 @@ function closeConfirmation(restoreFocus=true){pendingConfirmation=null;$('confir
 $('confirmCancel').addEventListener('click',()=>closeConfirmation());
 $('confirmBackdrop').addEventListener('click',e=>{if(e.target===$('confirmBackdrop'))closeConfirmation()});
 $('confirmAccept').addEventListener('click',()=>{const action=pendingConfirmation;closeConfirmation(false);if(action)action()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('confirmBackdrop').classList.contains('open'))closeConfirmation();else{closeModal();closeCalendar()}}});
+function getDialogFocusable(backdrop){
+ return [...backdrop.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length);
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'&&!$('confirmBackdrop').classList.contains('open')){
+  const backdrop=$('modalBackdrop').classList.contains('open')?$('modalBackdrop'):$('calendarBackdrop').classList.contains('open')?$('calendarBackdrop'):null;
+  if(backdrop){
+   const focusable=getDialogFocusable(backdrop);
+   if(focusable.length){
+    const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+    if(e.shiftKey&&(active===first||!backdrop.contains(active))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&(active===last||!backdrop.contains(active))){e.preventDefault();first.focus()}
+   }
+  }
+ }
+ if(e.key==='Escape'){
+  if($('confirmBackdrop').classList.contains('open'))closeConfirmation();
+  else if($('modalBackdrop').classList.contains('open'))closeModal();
+  else if($('calendarBackdrop').classList.contains('open'))closeCalendar();
+ }
+});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
 </script>
