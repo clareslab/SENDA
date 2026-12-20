@@ -573,7 +573,7 @@ function renderCalendar(){
   if(k===dateKey(today))b.classList.add('today');
   else b.classList.add(k<dateKey(today)?'past':'future');
   const status=dayStatus(d);if(status)b.classList.add(status);
-  b.setAttribute('aria-label',`${fmtDate(d)}${k===dateKey(today)?' — hoje':k<dateKey(today)?' — data passada':' — data futura'}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
+  b.setAttribute('aria-label',`${fmtDate(d)}${k===dateKey(today)?' — hoje':k<dateKey(today)?' — data passada':' — data futura'}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':status==='day-no-planned'?' — sem hábitos previstos':''}`);
   b.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());closeCalendar();switchView('today');renderToday()});
   grid.appendChild(b);
  }
