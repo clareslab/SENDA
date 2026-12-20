@@ -372,6 +372,7 @@ let habits=[];
 let records={};
 let unlockedAchievements=[];
 let achievementUnlockedDates={};
+let weeklyHabitSnapshots={};
 
 
 const STORAGE_KEY='sora2_state_v1';
@@ -401,6 +402,7 @@ function applyStoredState(raw){
   records=state.records;
   unlockedAchievements=Array.isArray(state.unlockedAchievements)?state.unlockedAchievements:[];
   achievementUnlockedDates=state.achievementUnlockedDates&&typeof state.achievementUnlockedDates==='object'?state.achievementUnlockedDates:{};
+  weeklyHabitSnapshots=state.weeklyHabitSnapshots&&typeof state.weeklyHabitSnapshots==='object'?state.weeklyHabitSnapshots:{};
   return true;
  }catch(error){console.warn('Dados locais inválidos:',error);return false}
 }
@@ -421,7 +423,7 @@ async function loadPersistentState(){
  }catch(error){console.warn('Não foi possível ler o armazenamento local.',error)}
 }
 function persistState(){
- const snapshot=JSON.stringify({version:1,habits,records,unlockedAchievements,achievementUnlockedDates});
+ const snapshot=JSON.stringify({version:1,habits,records,unlockedAchievements,achievementUnlockedDates,weeklyHabitSnapshots});
  persistQueue=persistQueue.then(async()=>{
   const deviceStorage=getDeviceStorage();
   if(deviceStorage){
@@ -452,7 +454,7 @@ function isScheduled(h,date){if(h.frequency==='specific')return (h.days||[]).inc
 function weeklyTargetReached(h,date){return h.frequency==='weekly'&&weeklyCount(h,date)>=h.weeklyGoal}
 function isAvailable(h,date){return isScheduled(h,date)&&!weeklyTargetReached(h,date)}
 
-function setValue(id,value,date){if(isFutureDate(date))return [];const k=dateKey(date);records[k]??={};const next=Math.max(0,Number(value)||0);if(next===0)delete records[k][id];else records[k][id]=next;if(!Object.keys(records[k]).length)delete records[k];const newlyUnlocked=updateAchievements();persistState();return newlyUnlocked}
+function setValue(id,value,date){if(isFutureDate(date))return [];const weekKey=dateKey(startOfWeek(date));if(!weeklyHabitSnapshots[weekKey])weeklyHabitSnapshots[weekKey]=habits.map(h=>({...h,days:Array.isArray(h.days)?[...h.days]:[]}));const k=dateKey(date);records[k]??={};const next=Math.max(0,Number(value)||0);if(next===0)delete records[k][id];else records[k][id]=next;if(!Object.keys(records[k]).length)delete records[k];const newlyUnlocked=updateAchievements();persistState();return newlyUnlocked}
 function completed(h,date){if(h.frequency==='weekly')return weeklyTargetReached(h,date);return completedDaily(h,date)}
 const achievementDefinitions=[
  {id:'first_habit',name:'Primeiros passos',description:'Conclua seu primeiro hábito.',icon:'✦'},
@@ -469,54 +471,50 @@ function completedHabitDates(){
  });
  return dates;
 }
+function getWeekHabitSnapshot(start){
+ const key=dateKey(start);
+ return weeklyHabitSnapshots[key]||habits;
+}
+function getWeekCompletionRate(start){
+ const weekHabits=getWeekHabitSnapshot(start);
+ let possible=0,done=0;
+ weekHabits.forEach(h=>{
+  if(h.frequency==='weekly'){
+   possible+=h.weeklyGoal;
+   done+=Math.min(h.weeklyGoal,weeklyCount(h,start));
+  }else{
+   for(let i=0;i<7;i++){
+    const d=new Date(start);d.setDate(d.getDate()+i);
+    if(isScheduled(h,d)){possible++;if(completedDaily(h,d))done++}
+   }
+  }
+ });
+ return possible?done/possible:0;
+}
 function hasSteadyWeek(){
  const weeks=new Map();
  Object.keys(records).forEach(k=>{
-  const d=dateFromKey(k),start=dateKey(startOfWeek(d));
-  if(!weeks.has(start))weeks.set(start,startOfWeek(d));
+  const start=startOfWeek(dateFromKey(k)),key=dateKey(start);
+  if(!weeks.has(key))weeks.set(key,start);
  });
- for(const weekStart of weeks.values()){
-  const end=new Date(weekStart);end.setDate(end.getDate()+6);
+ for(const start of weeks.values()){
+  const end=new Date(start);end.setDate(end.getDate()+6);
   if(end>=today)continue;
-  let possible=0,done=0;
-  habits.forEach(h=>{
-   if(h.frequency==='weekly'){
-    possible+=h.weeklyGoal;
-    done+=Math.min(h.weeklyGoal,weeklyCount(h,weekStart));
-   }else{
-    for(let i=0;i<7;i++){
-     const d=new Date(weekStart);d.setDate(d.getDate()+i);
-     if(isScheduled(h,d)){possible++;if(completedDaily(h,d))done++}
-    }
-   }
-  });
-  if(possible>0&&done/possible>=.8)return true;
+  if(getWeekCompletionRate(start)>=.8)return true;
  }
  return false;
 }
 function bestCompletedWeekRate(){
  const weeks=new Map();
  Object.keys(records).forEach(k=>{
-  const d=dateFromKey(k),key=dateKey(startOfWeek(d));
-  if(!weeks.has(key))weeks.set(key,startOfWeek(d));
+  const start=startOfWeek(dateFromKey(k)),key=dateKey(start);
+  if(!weeks.has(key))weeks.set(key,start);
  });
  let best=0;
  weeks.forEach(start=>{
   const end=new Date(start);end.setDate(end.getDate()+6);
   if(end>=today)return;
-  let possible=0,done=0;
-  habits.forEach(h=>{
-   if(h.frequency==='weekly'){
-    possible+=h.weeklyGoal;
-    done+=Math.min(h.weeklyGoal,weeklyCount(h,start));
-   }else{
-    for(let i=0;i<7;i++){
-     const d=new Date(start);d.setDate(d.getDate()+i);
-     if(isScheduled(h,d)){possible++;if(completedDaily(h,d))done++}
-    }
-   }
-  });
-  if(possible>0)best=Math.max(best,done/possible*100);
+  best=Math.max(best,getWeekCompletionRate(start)*100);
  });
  return Math.round(best);
 }
