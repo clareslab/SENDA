@@ -165,15 +165,15 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
   <main>
     <section class="view active" id="view-today">
-      <div class="eyebrow" id="todayEyebrow">SEXTA-FEIRA, 19 DE DEZEMBRO</div>
+      <div class="eyebrow" id="todayEyebrow">CARREGANDO...</div>
       <h1>Seu dia, no seu ritmo.</h1>
       <p class="subtitle">Pequenas ações constroem consistência.</p>
       <button class="calendar-open" id="calendarBtn" type="button">Abrir calendário completo ↗</button>
       <div class="date-strip" id="dateStrip" aria-label="Selecionar dia"></div>
       <section class="progress-card">
-        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Você está no caminho.</div></div><div class="progress-number" id="progressPercent">0%</div></div>
+        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Carregando seus hábitos...</div></div><div class="progress-number" id="progressPercent">—</div></div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-foot"><span id="progressCount">0 de 0 hábitos concluídos</span><span id="remainingCount">Faltam 0</span></div>
+        <div class="progress-foot"><span id="progressCount">Carregando...</span><span id="remainingCount">—</span></div>
       </section>
       <div class="section-head"><h2>Seus hábitos</h2><button class="text-btn" id="manageBtn">Gerenciar</button></div>
       <div class="habit-list" id="habitList"></div>
@@ -542,8 +542,10 @@ function renderEvolution(){
     const week=dateKey(startOfWeek(d));
     if(!weeklyTotals.has(h.id+'|'+week))weeklyTotals.set(h.id+'|'+week,{habit:h,days:0,done:0});
     const item=weeklyTotals.get(h.id+'|'+week);
-    item.days++;
-    if(completedDaily(h,d))item.done++;
+    if(isExpectedOnDate(h,d)){
+     item.days++;
+     if(completedDaily(h,d))item.done++;
+    }
    }else if(isScheduled(h,d)){
     monthlyExpected++;
     if(completedDaily(h,d))monthlyCompleted++;
