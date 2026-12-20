@@ -56,7 +56,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .text-btn{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 2px}
 .habit-list{display:flex;flex-direction:column;gap:9px}
 .habit{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:11px;box-shadow:0 3px 12px rgba(30,74,61,.025);transition:border-color .2s}
-.habit.done{border-color:rgba(30,74,61,.22);background:#F4F3EB}
+.habit.done{border-color:rgba(82,124,103,.38);background:#F1F4ED;box-shadow:inset 3px 0 0 var(--success)}
 .habit.just-completed{animation:completePulse .55s ease}
 @keyframes completePulse{0%{transform:scale(1)}45%{transform:scale(1.015);border-color:var(--pumpkin);box-shadow:0 0 0 3px rgba(240,122,43,.12)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.habit.just-completed{animation:none}}
@@ -81,7 +81,8 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .check svg{width:16px;height:16px;opacity:0}
 .done .check{background:var(--pine);border-color:var(--pine)}
 .done .check svg{opacity:1}
-.done .habit-name{text-decoration:line-through;text-decoration-color:rgba(30,74,61,.35)}
+.done .habit-name{color:var(--pine)}
+.habit-status.completed{background:#DFE9DF;color:var(--pine)}
 .empty{padding:28px 18px;text-align:center;color:var(--muted);background:rgba(255,252,247,.5);border-radius:16px;font-size:13px}
 .add-habit{margin-top:12px;width:100%;border:1px dashed rgba(30,74,61,.3);border-radius:15px;padding:14px;background:transparent;color:var(--pine);font-size:13px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
 .add-habit span{font-size:20px;line-height:14px;color:var(--pumpkin)}
@@ -598,7 +599,7 @@ function renderToday(){
   let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`${Math.min(value,h.goal)} de ${h.goal} ${h.unit}`;
   const quantityProgress=h.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(h.name)}" aria-valuemin="0" aria-valuemax="${h.goal}" aria-valuenow="${Math.min(value,h.goal)}"><span style="width:${Math.min(100,value/h.goal*100)}%"></span></div>`:'';
   if(h.frequency==='specific')meta+=' · Dias definidos';
-  const status=reached?'<span class="habit-status">Meta semanal atingida</span>':'';
+  const status=reached?'<span class="habit-status">Meta semanal atingida</span>':isDone?'<span class="habit-status completed">Concluído</span>':'';
   let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value">${value} ${h.unit}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
   const disabled=reached||isFuture?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
