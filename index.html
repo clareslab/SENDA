@@ -481,9 +481,10 @@ const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).r
 function getValue(id,date){return (records[dateKey(date)]||{})[id]||0}
 function startOfWeek(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d}
 function weeklyCount(h,date){const start=startOfWeek(date);let count=0;for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}return count}
-function completedDaily(h,date){const value=getValue(h.id,date);return h.type==='binary'?value>=1:value>=h.goal}
-function isScheduled(h,date){if(h.frequency==='specific')return (h.days||[]).includes(date.getDay());return true}
-function weeklyTargetReached(h,date){return h.frequency==='weekly'&&weeklyCount(h,date)>=h.weeklyGoal}
+function getHabitForDate(h,date){const snapshot=getWeekHabitSnapshot(startOfWeek(date));return snapshot.find(item=>item.id===h.id)||h}
+function completedDaily(h,date){const historical=getHabitForDate(h,date);const value=getValue(h.id,date);return historical.type==='binary'?value>=1:value>=historical.goal}
+function isScheduled(h,date){const historical=getHabitForDate(h,date);if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());return true}
+function weeklyTargetReached(h,date){const historical=getHabitForDate(h,date);return historical.frequency==='weekly'&&weeklyCount(historical,date)>=historical.weeklyGoal}
 function isAvailable(h,date){return isScheduled(h,date)&&!weeklyTargetReached(h,date)}
 
 function setValue(id,value,date){if(isFutureDate(date))return [];const weekKey=dateKey(startOfWeek(date));if(!weeklyHabitSnapshots[weekKey])weeklyHabitSnapshots[weekKey]=habits.map(h=>({...h,days:Array.isArray(h.days)?[...h.days]:[]}));const k=dateKey(date);records[k]??={};const next=Math.max(0,Number(value)||0);if(next===0)delete records[k][id];else records[k][id]=next;if(!Object.keys(records[k]).length)delete records[k];const newlyUnlocked=updateAchievements();persistState();return newlyUnlocked}
@@ -660,21 +661,22 @@ function renderToday(){
  const list=$('habitList');list.innerHTML='';
  habits.forEach(h=>{
   if(!isScheduled(h,activeDate))return;
-  const value=getValue(h.id,activeDate);const weekly=h.frequency==='weekly';const count=weekly?weeklyCount(h,activeDate):0;
-  const reached=weekly&&count>=h.weeklyGoal;const isDone=completedDaily(h,activeDate);
+  const dayHabit=getHabitForDate(h,activeDate);
+  const value=getValue(h.id,activeDate);const weekly=dayHabit.frequency==='weekly';const count=weekly?weeklyCount(dayHabit,activeDate):0;
+  const reached=weekly&&count>=dayHabit.weeklyGoal;const isDone=completedDaily(dayHabit,activeDate);
   const el=document.createElement('article');el.className='habit'+(isDone?' done':'')+(reached?' weekly-reached':'');
   if(completionFeedback&&completionFeedback.id===h.id&&completionFeedback.date===dateKey(activeDate)){el.classList.add('just-completed');completionFeedback=null;}
-  let meta=weekly?`${count} de ${h.weeklyGoal} dias nesta semana`:h.type==='binary'?'Registro diário':`Meta diária: ${h.goal} ${escapeHtml(h.unit)}`;
-  const quantityProgress=h.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(h.name)}" aria-valuemin="0" aria-valuemax="${h.goal}" aria-valuenow="${Math.min(value,h.goal)}"><span style="width:${Math.min(100,value/h.goal*100)}%"></span></div>`:'';
-  const weeklyProgress=weekly?`<div class="weekly-progress" role="progressbar" aria-label="Progresso semanal de ${escapeHtml(h.name)}" aria-valuemin="0" aria-valuemax="${h.weeklyGoal}" aria-valuenow="${Math.min(count,h.weeklyGoal)}"><span style="width:${Math.min(100,count/h.weeklyGoal*100)}%"></span></div>`:'';
-  if(h.frequency==='specific')meta+=' · Dias definidos';
+  let meta=weekly?`${count} de ${dayHabit.weeklyGoal} dias nesta semana`:dayHabit.type==='binary'?'Registro diário':`Meta diária: ${dayHabit.goal} ${escapeHtml(dayHabit.unit)}`;
+  const quantityProgress=dayHabit.type==='quantity'?`<div class="qty-progress" role="progressbar" aria-label="Progresso de ${escapeHtml(dayHabit.name)}" aria-valuemin="0" aria-valuemax="${dayHabit.goal}" aria-valuenow="${Math.min(value,dayHabit.goal)}"><span style="width:${Math.min(100,value/dayHabit.goal*100)}%"></span></div>`:'';
+  const weeklyProgress=weekly?`<div class="weekly-progress" role="progressbar" aria-label="Progresso semanal de ${escapeHtml(dayHabit.name)}" aria-valuemin="0" aria-valuemax="${dayHabit.weeklyGoal}" aria-valuenow="${Math.min(count,dayHabit.weeklyGoal)}"><span style="width:${Math.min(100,count/dayHabit.weeklyGoal*100)}%"></span></div>`:'';
+  if(dayHabit.frequency==='specific')meta+=' · Dias definidos';
   const status=reached?'<span class="habit-status">Meta semanal atingida</span>':isDone?'<span class="habit-status completed">Concluído</span>':'';
-  let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value" aria-live="polite">${Math.min(value,h.goal)} / ${h.goal} ${escapeHtml(h.unit)}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
+  let controls=dayHabit.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value" aria-live="polite">${Math.min(value,dayHabit.goal)} / ${dayHabit.goal} ${escapeHtml(dayHabit.unit)}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
   const disabled=reached||isFuture?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
   el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${weeklyProgress}${controls}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button><button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
-  el.querySelector('.check').addEventListener('click',()=>{if(reached||isFuture)return;const previous=getValue(h.id,activeDate),next=isDone?0:(h.type==='quantity'?h.goal:1),newlyUnlocked=setValue(h.id,next,activeDate);if(!isDone)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();const message=weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Conclusão desfeita':'Hábito concluído';const feedback=newlyUnlocked.length?message+' · Conquista: '+newlyUnlocked.join(', '):message;if(!isDone)showCompletionUndo(feedback,h.id,activeDate,previous,next);else showToast(feedback)});
-  el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=isFuture||(delta<0?value<=0:value>=h.goal);btn.addEventListener('click',()=>{if(isFuture)return;const previous=getValue(h.id,activeDate),next=Math.min(h.goal,Math.max(0,value+delta)),newlyUnlocked=setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal){const feedback=newlyUnlocked.length?'Meta concluída · Conquista: '+newlyUnlocked.join(', '):'Meta concluída';showCompletionUndo(feedback,h.id,activeDate,previous,next)}})});
+  el.querySelector('.check').addEventListener('click',()=>{if(reached||isFuture)return;const previous=getValue(h.id,activeDate),next=isDone?0:(dayHabit.type==='quantity'?dayHabit.goal:1),newlyUnlocked=setValue(h.id,next,activeDate);if(!isDone)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();const message=weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Conclusão desfeita':'Hábito concluído';const feedback=newlyUnlocked.length?message+' · Conquista: '+newlyUnlocked.join(', '):message;if(!isDone)showCompletionUndo(feedback,h.id,activeDate,previous,next);else showToast(feedback)});
+  el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=isFuture||(delta<0?value<=0:value>=dayHabit.goal);btn.addEventListener('click',()=>{if(isFuture)return;const previous=getValue(h.id,activeDate),next=Math.min(dayHabit.goal,Math.max(0,value+delta)),newlyUnlocked=setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal){const feedback=newlyUnlocked.length?'Meta concluída · Conquista: '+newlyUnlocked.join(', '):'Meta concluída';showCompletionUndo(feedback,h.id,activeDate,previous,next)}})});
   el.querySelector('.edit-habit').addEventListener('click',()=>openModal(h.id));
   list.appendChild(el);
  });
@@ -705,8 +707,9 @@ function weeklyCompletedBefore(h,date){
  return count;
 }
 function isExpectedOnDate(h,date){
- if(h.frequency==='specific')return (h.days||[]).includes(date.getDay());
- if(h.frequency==='weekly')return weeklyCompletedBefore(h,date)<h.weeklyGoal;
+ const historical=getHabitForDate(h,date);
+ if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());
+ if(historical.frequency==='weekly')return weeklyCompletedBefore(historical,date)<historical.weeklyGoal;
  return true;
 }
 function dayEvolution(date){
@@ -717,10 +720,11 @@ function dayEvolution(date){
 function weekProgress(referenceDate,daysCount){
  const start=startOfWeek(referenceDate);let expected=0,completed=0;
  habits.forEach(h=>{
-  if(h.frequency==='weekly'){
-   expected+=Math.min(h.weeklyGoal,daysCount);let count=0;
-   for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}
-   completed+=Math.min(h.weeklyGoal,count);
+  const historical=getHabitForDate(h,start);
+  if(historical.frequency==='weekly'){
+   expected+=Math.min(historical.weeklyGoal,daysCount);let count=0;
+   for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(historical,d))count++}
+   completed+=Math.min(historical.weeklyGoal,count);
   }else{
    for(let i=0;i<daysCount;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);
@@ -762,18 +766,13 @@ function renderEvolution(){
   if(!inPeriod)continue;
   if(metrics.completed>0)active++;
   habits.forEach(h=>{
-   if(h.frequency==='weekly'){
+   const dayHabit=getHabitForDate(h,d);
+   if(dayHabit.frequency==='weekly'){
     const week=dateKey(startOfWeek(d));
-    if(!weeklyTotals.has(h.id+'|'+week))weeklyTotals.set(h.id+'|'+week,{habit:h,days:0,done:0});
+    if(!weeklyTotals.has(h.id+'|'+week))weeklyTotals.set(h.id+'|'+week,{habit:dayHabit,days:0,done:0});
     const item=weeklyTotals.get(h.id+'|'+week);
-    if(isExpectedOnDate(h,d)){
-     item.days++;
-     if(completedDaily(h,d))item.done++;
-    }
-   }else if(isScheduled(h,d)){
-    monthlyExpected++;
-    if(completedDaily(h,d))monthlyCompleted++;
-   }
+    if(isExpectedOnDate(h,d)){item.days++;if(completedDaily(dayHabit,d))item.done++}
+   }else if(isScheduled(h,d)){monthlyExpected++;if(completedDaily(dayHabit,d))monthlyCompleted++}
   });
  }
  weeklyTotals.forEach(item=>{
@@ -814,34 +813,28 @@ function renderEvolution(){
   return;
  }
  habits.forEach(h=>{
-  let expected=0,done=0;
-  if(h.frequency==='weekly'){
+   let expected=0,done=0;
    const weeks=new Map();
    for(let n=1;n<=days;n++){
     const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),n);
     if(d>today)continue;
-    const key=dateKey(startOfWeek(d));
-    if(!weeks.has(key))weeks.set(key,{date:startOfWeek(d),count:0});
-    if(isExpectedOnDate(h,d))weeks.get(key).count++;
+    const dayHabit=getHabitForDate(h,d);
+    if(dayHabit.frequency==='weekly'){
+     const key=dateKey(startOfWeek(d));
+     if(!weeks.has(key))weeks.set(key,{date:startOfWeek(d),count:0,habit:dayHabit});
+     if(isExpectedOnDate(h,d))weeks.get(key).count++;
+    }else if(isScheduled(h,d)){expected++;if(completedDaily(dayHabit,d))done++}
    }
    weeks.forEach(item=>{
-    const target=Math.min(h.weeklyGoal,item.count);
-    expected+=target;
-    let completed=0;
+    const target=Math.min(item.habit.weeklyGoal,item.count);
+    expected+=target;let completed=0;
     for(let i=0;i<7;i++){
      const d=new Date(item.date);d.setDate(item.date.getDate()+i);
-     if(d.getMonth()===monthStart.getMonth()&&d.getFullYear()===monthStart.getFullYear()&&d<=today&&completedDaily(h,d))completed++;
+     if(d.getMonth()===monthStart.getMonth()&&d.getFullYear()===monthStart.getFullYear()&&d<=today&&completedDaily(item.habit,d))completed++;
     }
     done+=Math.min(target,completed);
    });
-  }else{
-   for(let n=1;n<=days;n++){
-    const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),n);
-    if(d>today)continue;
-    if(isScheduled(h,d)){expected++;if(completedDaily(h,d))done++}
-   }
-  }
-  const rate=expected?Math.round(done/expected*100):0;
+   const rate=expected?Math.round(done/expected*100):0;
   const row=document.createElement('div');row.className='habit-stat';
   row.innerHTML=expected?`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">${done}/${expected} · ${rate}%</span></div><div class="habit-stat-track" role="progressbar" aria-label="Conclusão de ${escapeHtml(h.name)} no mês" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}"><div class="habit-stat-fill" style="width:${rate}%"></div></div>`:`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">Sem dias previstos</span></div>`;
   stats.appendChild(row);
@@ -887,7 +880,14 @@ $('habitForm').addEventListener('submit',e=>{
  if(frequency==='specific'&&!days.length){$('frequencyDaysError').hidden=false;document.querySelector('input[name="frequencyDay"]').focus();return}
   $('frequencyDaysError').hidden=true;
  const data={name,type,icon:$('habitIcon').value,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
- if(editingId){Object.assign(habits.find(h=>h.id===editingId),data);showToast('Hábito atualizado')}
+ if(editingId){
+   Object.keys(records).forEach(k=>{
+    if(!Object.values(records[k]||{}).some(value=>Number(value)>0))return;
+    const weekKey=dateKey(startOfWeek(dateFromKey(k)));
+    if(!weeklyHabitSnapshots[weekKey])weeklyHabitSnapshots[weekKey]=habits.map(h=>({...h,days:Array.isArray(h.days)?[...h.days]:[]}));
+   });
+   Object.assign(habits.find(h=>h.id===editingId),data);showToast('Hábito atualizado')
+  }
  else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
  persistState();closeModal();renderToday();
 });
