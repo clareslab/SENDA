@@ -611,9 +611,15 @@ function renderToday(){
  if(!list.children.length)list.innerHTML=habits.length?'<div class="empty">Nenhum hábito previsto para este dia.<br>Você pode manter seu ritmo amanhã.</div>':'<div class="empty">Você ainda não adicionou hábitos.<br>Comece com uma ação pequena.</div>';
  const visibleHabits=habits.filter(h=>isScheduled(h,activeDate)).length;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
  $('progressPercent').textContent=pct+'%';$('progressFill').style.width=pct+'%';
- $('progressCount').textContent=`${done} de ${visibleHabits} hábitos concluídos`;
- $('remainingCount').textContent=visibleHabits-done===0?'Tudo concluído':`Faltam ${visibleHabits-done}`;
- $('progressMessage').textContent=pct===100?'Você concluiu tudo por hoje.':pct>=50?'Você está no caminho.':'Cada passo conta.';
+ if(!visibleHabits){
+  $('progressCount').textContent=habits.length?'Nenhum hábito previsto':'Nenhum hábito cadastrado';
+  $('remainingCount').textContent='Sem atividades previstas';
+  $('progressMessage').textContent=habits.length?'Dia livre de hábitos programados.':'Adicione um hábito para começar.';
+ }else{
+  $('progressCount').textContent=`${done} de ${visibleHabits} hábitos concluídos`;
+  $('remainingCount').textContent=visibleHabits-done===0?'Tudo concluído':`Faltam ${visibleHabits-done}`;
+  $('progressMessage').textContent=pct===100?'Você concluiu tudo por hoje.':pct>=50?'Você está no caminho.':'Cada passo conta.';
+ }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function weeklyCompletedBefore(h,date){
