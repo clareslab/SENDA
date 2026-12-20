@@ -37,12 +37,15 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .day{border:1px solid transparent;border-radius:15px;background:rgba(255,252,247,.52);padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted);min-width:0}
 .day .weekday{font-size:10px;font-weight:700}
 .day .number{font-size:14px;font-weight:750;color:var(--ink)}
-.day .dot{width:5px;height:5px;border-radius:50%;background:transparent}
-.day.day-complete .dot{background:var(--success)}.day.day-partial .dot{background:var(--pumpkin)}.day.day-no-planned .dot{background:var(--muted)}
+.day .dot{display:block;width:18px;height:3px;border-radius:99px;background:rgba(30,74,61,.13);overflow:hidden}
+.day .dot::after{content:"";display:block;width:var(--day-progress,0%);height:100%;border-radius:inherit;background:var(--day-progress-color,var(--muted));transition:width .2s ease}
+.day.day-complete .dot::after{background:var(--success)}.day.day-partial .dot::after{background:var(--pumpkin)}
+.day.day-no-planned .dot{width:5px;height:5px;background:var(--muted)}
 .day.past{opacity:.82}.day.future{opacity:.42}.day.today:not(.selected){border-color:var(--pumpkin)}
 .day.selected{background:var(--pine);border-color:var(--pine);box-shadow:0 5px 14px rgba(30,74,61,.15)}
 .day.selected .weekday,.day.selected .number{color:var(--sand)}
-.day.selected .dot{background:var(--pumpkin)}.day.selected.day-complete .dot,.day.selected.day-no-planned .dot{background:var(--sand)}
+.day.selected .dot{background:rgba(239,232,220,.22)}.day.selected .dot::after{background:var(--pumpkin)}
+.day.selected.day-complete .dot::after{background:var(--sand)}.day.selected.day-no-planned .dot{background:var(--sand)}
 .progress-card{background:var(--pine);color:var(--sand);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden}
 .progress-card:after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(239,232,220,.12);border-radius:50%;right:-45px;top:-65px;box-shadow:0 0 0 18px rgba(239,232,220,.035),0 0 0 38px rgba(239,232,220,.025)}
 .progress-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
@@ -275,11 +278,6 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <div class="eyebrow" id="todayEyebrow">CARREGANDO...</div>
       <button class="calendar-open" id="calendarBtn" type="button">Abrir calendário completo ↗</button>
       <div class="date-strip" id="dateStrip" aria-label="Selecionar dia"></div>
-      <section class="progress-card">
-        <div class="progress-top"><div><div class="progress-label">Progresso do dia</div><div style="font-size:12px;margin-top:5px" id="progressMessage">Carregando seus hábitos...</div></div><div class="progress-number" id="progressPercent">—</div></div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-foot"><span id="progressCount">Carregando...</span><span id="remainingCount">—</span></div>
-      </section>
       <div class="section-head"><h2>Seus hábitos</h2></div>
       <div class="habit-list" id="habitList"></div>
       <button class="add-habit" id="addBtn" type="button"><span aria-hidden="true">＋</span> Adicionar hábito</button>
@@ -616,9 +614,11 @@ function renderDates(){
  for(let i=-3;i<=3;i++){
   const d=new Date(selectedDate);d.setDate(selectedDate.getDate()+i);
   const key=dateKey(d),todayKey=dateKey(today),b=document.createElement('button');b.className='day'+(key===dateKey(selectedDate)?' selected':'')+(key<todayKey?' past':key>todayKey?' future':' today');
-  const wd=fmtShort(d).slice(0,3),status=dayStatus(d);b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot"></i>`;
+  const wd=fmtShort(d).slice(0,3),status=dayStatus(d),metrics=dayEvolution(d),pct=metrics.expected?Math.round(metrics.completed/metrics.expected*100):0;
+  b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot" style="--day-progress:${pct}%"></i>`;
   if(status)b.classList.add(status);
-  b.setAttribute('aria-label',`${fmtDate(d)}${key===todayKey?' — hoje':key>todayKey?' — data futura':key<todayKey?' — data passada':''}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':status==='day-no-planned'?' — sem hábitos previstos':''}`);
+  const progressLabel=metrics.expected?` — ${metrics.completed} de ${metrics.expected} hábitos concluídos, ${pct}%`:'';
+  b.setAttribute('aria-label',`${fmtDate(d)}${key===todayKey?' — hoje':key>todayKey?' — data futura':key<todayKey?' — data passada':''}${progressLabel}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':status==='day-no-planned'?' — sem hábitos previstos':''}`);
   b.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());renderToday()});strip.appendChild(b);
  }
  $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
@@ -682,17 +682,6 @@ function renderToday(){
   const emptyTitle=!habits.length?'Comece com um hábito':isFuture?'Dia ainda não iniciado':'Dia sem hábitos programados';
   const emptyText=!habits.length?'Adicione uma atividade simples para começar a acompanhar sua rotina.':isFuture?'Esta data é apenas para consulta. Os registros ficam disponíveis no próprio dia.':'Sua frequência não prevê atividades para esta data. Seu próximo hábito aparecerá no dia programado.';
   list.innerHTML=`<div class="empty"><strong>${emptyTitle}</strong><p>${emptyText}</p></div>`;
- }
- const dayMetrics=dayEvolution(activeDate);const visibleHabits=dayMetrics.expected,done=dayMetrics.completed;const pct=visibleHabits?Math.round(done/visibleHabits*100):0;
- $('progressPercent').textContent=visibleHabits?pct+'%':'—';$('progressFill').style.width=pct+'%';
- if(!visibleHabits){
-  $('progressCount').textContent=habits.length?'Nenhum hábito previsto':'Nenhum hábito cadastrado';
-  $('remainingCount').textContent='Sem atividades previstas';
-  $('progressMessage').textContent=!habits.length?'Adicione um hábito para começar.':isFuture?'Data futura: consulta sem registros.':'Dia livre de hábitos programados.';
- }else{
-  $('progressCount').textContent=`${done} de ${visibleHabits} hábitos concluídos`;
-  $('remainingCount').textContent=visibleHabits-done===0?'Tudo concluído':`Faltam ${visibleHabits-done}`;
-  $('progressMessage').textContent=isFuture?'Datas futuras são apenas para consulta.':pct===100?'Você concluiu tudo por hoje.':pct>=50?'Você está no caminho.':'Cada passo conta.';
  }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
