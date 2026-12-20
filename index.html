@@ -130,6 +130,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
 .achievement{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
 .achievement:last-child{border:0;padding-bottom:0}
+.achievement.unlocked .ach-icon{background:var(--pine);color:var(--sand)}
+.achievement.unlocked .ach-name{color:var(--pine)}
+.achievement.locked{opacity:.78}
 .ach-icon{width:43px;height:43px;border-radius:14px;background:#F4E4D5;color:var(--pumpkin);display:grid;place-items:center;flex:none}
 .ach-icon svg{width:21px;height:21px}
 .ach-info{flex:1;min-width:0}
@@ -512,7 +515,7 @@ function renderAchievements(){
    const rate=bestCompletedWeekRate();
    progress={value:unlocked?80:Math.min(rate,80),target:80,label:unlocked?'meta de 80% atingida':'da melhor semana completa (meta: 80%)'};
   }
-  const row=document.createElement('div');row.className='achievement';
+  const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':'locked');
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.value} ${progress.label}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.value} ${progress.label}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
   row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Conquistado':'Bloqueado'}</div>`;
