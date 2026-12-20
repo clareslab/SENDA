@@ -271,7 +271,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <div class="achievement-overview" id="achievementOverview" aria-label="0 de 4 conquistas desbloqueadas"><div class="achievement-overview-info"><div class="achievement-overview-label" id="achievementOverviewLabel">Conquistas desbloqueadas</div><div class="achievement-overview-track" role="progressbar" aria-label="Progresso geral das conquistas" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="achievementOverviewProgress"><div class="achievement-overview-fill" id="achievementOverviewFill"></div></div></div><div class="achievement-overview-count" id="achievementOverviewCount">0/4</div></div>
       <div class="progress-card" style="margin-top:22px">
         <div class="progress-top"><div><div class="progress-label">Pontos acumulados</div><div style="font-size:12px;margin-top:5px">Sua constância em movimento</div></div><div class="progress-number" id="pointsTotal">0</div></div>
-        <div class="progress-track"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
+        <div class="progress-track" id="pointsProgressTrack" role="progressbar" aria-label="Progresso até o próximo marco de pontos" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><div class="progress-fill" id="pointsProgress"></div></div><div class="progress-foot"><span id="pointsProgressLabel">Próximo marco</span><span id="pointsNext">500 pontos</span></div>
       </div>
       <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div id="achievementsList"></div></div>
       <div class="panel"><h3 class="panel-title">Como funcionam os pontos</h3><p class="subtitle" style="line-height:1.6">Cada hábito concluído vale 10 pontos por dia. Hábitos quantitativos pontuam ao atingir a meta. Nas metas semanais, cada dia cumprido vale 10 pontos. Desfazer um registro remove os pontos correspondentes.</p><p class="subtitle" style="margin-top:9px">A cada 500 pontos, você alcança um novo marco.</p></div>
@@ -537,7 +537,9 @@ function updateAchievements(){
 function renderAchievements(){
  const points=calculatePoints(),next=Math.floor(points/500+1)*500;
  $('pointsTotal').textContent=points;
- $('pointsProgress').style.width=(points%500)/5+'%';
+ const pointsInCycle=points%500;
+ $('pointsProgress').style.width=pointsInCycle/5+'%';
+ $('pointsProgressTrack').setAttribute('aria-valuenow',pointsInCycle);
  $('pointsProgressLabel').textContent=`Faltam ${next-points} pontos`;
  $('pointsNext').textContent=`Marco: ${next} pontos`;
  const dates=completedHabitDates();
