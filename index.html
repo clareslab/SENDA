@@ -340,6 +340,7 @@ let evolutionMonth=new Date(today.getFullYear(),today.getMonth(),1);
 let habits=[];
 let records={};
 let unlockedAchievements=[];
+let achievementUnlockedDates={};
 
 
 const STORAGE_KEY='sora2_state_v1';
@@ -368,6 +369,7 @@ function applyStoredState(raw){
   habits=state.habits;
   records=state.records;
   unlockedAchievements=Array.isArray(state.unlockedAchievements)?state.unlockedAchievements:[];
+  achievementUnlockedDates=state.achievementUnlockedDates&&typeof state.achievementUnlockedDates==='object'?state.achievementUnlockedDates:{};
   return true;
  }catch(error){console.warn('Dados locais inválidos:',error);return false}
 }
@@ -388,7 +390,7 @@ async function loadPersistentState(){
  }catch(error){console.warn('Não foi possível ler o armazenamento local.',error)}
 }
 function persistState(){
- const snapshot=JSON.stringify({version:1,habits,records,unlockedAchievements});
+ const snapshot=JSON.stringify({version:1,habits,records,unlockedAchievements,achievementUnlockedDates});
  persistQueue=persistQueue.then(async()=>{
   const deviceStorage=getDeviceStorage();
   if(deviceStorage){
@@ -499,7 +501,7 @@ function updateAchievements(){
  const dates=completedHabitDates(),newlyUnlocked=[];
  const conditions={first_habit:dates.length>=1,seven_days:dates.length>=7,steady_week:hasSteadyWeek(),thirty_days:dates.length>=30};
  achievementDefinitions.forEach(a=>{
-  if(conditions[a.id]&&!unlockedAchievements.includes(a.id)){unlockedAchievements.push(a.id);newlyUnlocked.push(a.name)}
+  if(conditions[a.id]&&!unlockedAchievements.includes(a.id)){unlockedAchievements.push(a.id);achievementUnlockedDates[a.id]=dateKey(today);newlyUnlocked.push(a.name)}
  });
  if(newlyUnlocked.length)persistState();
  return newlyUnlocked;
@@ -532,7 +534,7 @@ function renderAchievements(){
   const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':'locked');
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.label||progress.value}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.label||progress.value}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
-  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Desbloqueada':'Bloqueada'}</div>`;
+  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?(achievementUnlockedDates[a.id]?`Desbloqueada em ${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(dateFromKey(achievementUnlockedDates[a.id]))}`:'Desbloqueada'):'Bloqueada'}</div>`;
   list.appendChild(row);
  });
 }
@@ -801,7 +803,7 @@ $('habitForm').addEventListener('submit',e=>{
 function deleteCurrentHabit(){if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')}
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Excluir hábito?','O hábito '+(h?.name||'selecionado')+' e todos os seus registros serão removidos. Esta ação não pode ser desfeita.','Excluir',deleteCurrentHabit)});
 function renderSettings(){const days=Object.keys(records).filter(k=>Object.values(records[k]||{}).some(v=>Number(v)>0)).length;$('settingsDataSummary').textContent=`${habits.length} hábitos cadastrados · ${days} dias com registros · ${calculatePoints()} pontos acumulados.`}
-function clearHistory(){openConfirmation('Apagar histórico completo?','Todos os registros, pontos e conquistas serão apagados. Seus hábitos, metas e frequências serão preservados. Esta ação não pode ser desfeita.','Apagar histórico',()=>{records={};unlockedAchievements=[];persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})})}
+function clearHistory(){openConfirmation('Apagar histórico completo?','Todos os registros, pontos e conquistas serão apagados. Seus hábitos, metas e frequências serão preservados. Esta ação não pode ser desfeita.','Apagar histórico',()=>{records={};unlockedAchievements=[];achievementUnlockedDates={};persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})})}
 $('settingsBtn').addEventListener('click',()=>{renderSettings();switchView('settings')});
 $('settingsBack').addEventListener('click',()=>switchView('today'));
 $('clearHistoryBtn').addEventListener('click',clearHistory);
