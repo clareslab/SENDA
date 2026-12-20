@@ -324,6 +324,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="form-section-head"><h4 id="identitySectionTitle">Identificação</h4><p>Defina o nome e a categoria do hábito.</p></div>
         <div class="field"><label for="habitName">Nome do hábito</label><input id="habitName" maxlength="42" placeholder="Ex.: Ler um livro" aria-describedby="habitNameError" required><p class="frequency-error" id="habitNameError" role="alert" hidden>Informe um nome para o hábito.</p></div>
         <div class="field"><label for="habitIcon">Categoria</label><select id="habitIcon"><option value="book">Leitura</option><option value="water">Água</option><option value="move">Movimento</option><option value="mind">Bem-estar</option><option value="study">Estudo</option><option value="other">Outro</option></select></div>
+        <div class="field"><label for="habitStartDate">Data de início</label><input id="habitStartDate" type="date" required><p class="frequency-help">O hábito será considerado a partir desta data.</p></div>
       </section>
       <section class="form-section" aria-labelledby="trackingSectionTitle">
         <div class="form-section-head"><h4 id="trackingSectionTitle">Acompanhamento</h4><p>Escolha como deseja registrar o hábito.</p></div>
@@ -466,10 +467,13 @@ const fmtDate=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',m
 const fmtShort=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(d).replace('.','');
 function getValue(id,date){return (records[dateKey(date)]||{})[id]||0}
 function startOfWeek(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d}
-function weeklyCount(h,date,includeRemainingDays=false){const start=startOfWeek(date);let count=0;const lastDay=includeRemainingDays?6:date.getDay();for(let i=0;i<=lastDay;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}return count}
-function getHabitForDate(h,date){const snapshot=getWeekHabitSnapshot(startOfWeek(date));return snapshot.find(item=>item.id===h.id)||h}
+function habitStartsOn(h){return h.startDate?dateFromKey(h.startDate):null}
+function isBeforeHabitStart(h,date){const start=habitStartsOn(h);return !!start&&dateKey(date)<dateKey(start)}
+function eligibleDaysInWeek(h,start,daysCount=7){let count=0;for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(!isBeforeHabitStart(h,d))count++}return count}
+function weeklyCount(h,date,includeRemainingDays=false){const start=startOfWeek(date);let count=0;const lastDay=includeRemainingDays?6:date.getDay();for(let i=0;i<=lastDay;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(!isBeforeHabitStart(h,d)&&completedDaily(h,d))count++}return count}
+function getHabitForDate(h,date){const snapshot=getWeekHabitSnapshot(startOfWeek(date));const historical=snapshot.find(item=>item.id===h.id)||h;return historical.startDate||!h.startDate?historical:{...historical,startDate:h.startDate}}
 function completedDaily(h,date){const historical=getHabitForDate(h,date);const value=getValue(h.id,date);return historical.type==='binary'?value>=1:value>=historical.goal}
-function isScheduled(h,date){const historical=getHabitForDate(h,date);if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());return true}
+function isScheduled(h,date){const historical=getHabitForDate(h,date);if(isBeforeHabitStart(historical,date))return false;if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());return true}
 function weeklyTargetReached(h,date){const historical=getHabitForDate(h,date);return historical.frequency==='weekly'&&weeklyCount(historical,date)>=historical.weeklyGoal}
 function isAvailable(h,date){return isScheduled(h,date)&&!weeklyTargetReached(h,date)}
 
@@ -499,7 +503,8 @@ function getWeekCompletionRate(start){
  let possible=0,done=0;
  weekHabits.forEach(h=>{
   if(h.frequency==='weekly'){
-   possible+=h.weeklyGoal;
+   const eligible=eligibleDaysInWeek(h,start);
+   possible+=Math.min(h.weeklyGoal,eligible);
    done+=Math.min(h.weeklyGoal,weeklyCount(h,start,true));
   }else{
    for(let i=0;i<7;i++){
@@ -683,8 +688,9 @@ function weeklyCompletedBefore(h,date){
 }
 function isExpectedOnDate(h,date){
  const historical=getHabitForDate(h,date);
+ if(isBeforeHabitStart(historical,date))return false;
  if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());
- if(historical.frequency==='weekly')return weeklyCompletedBefore(historical,date)<historical.weeklyGoal;
+ if(historical.frequency==='weekly'){const start=startOfWeek(date),eligible=eligibleDaysInWeek(historical,start);return weeklyCompletedBefore(historical,date)<Math.min(historical.weeklyGoal,eligible)}
  return true;
 }
 function dayEvolution(date){
@@ -697,8 +703,9 @@ function weekProgress(referenceDate,daysCount){
  habits.forEach(h=>{
   const historical=getHabitForDate(h,start);
   if(historical.frequency==='weekly'){
-   expected+=Math.min(historical.weeklyGoal,daysCount);let count=0;
-   for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(historical,d))count++}
+   const eligible=eligibleDaysInWeek(historical,start,daysCount);
+   expected+=Math.min(historical.weeklyGoal,eligible);let count=0;
+   for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(!isBeforeHabitStart(historical,d)&&completedDaily(historical,d))count++}
    completed+=Math.min(historical.weeklyGoal,count);
   }else{
    for(let i=0;i<daysCount;i++){
@@ -836,7 +843,7 @@ $('nextEvolutionMonth').addEventListener('click',()=>{if(evolutionMonth.getFullY
 let modalTrigger=null;
 function openModal(id=null){
  modalTrigger=document.activeElement;editingId=id;const h=habits.find(x=>x.id===id);
- $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;
+ $('modalTitle').textContent=h?'Editar hábito':'Novo hábito';$('habitName').value=h?.name||'';$('habitNameError').hidden=true;$('habitStartDate').value=h?.startDate||dateKey(today);
  $('habitType').value=h?.type||'binary';$('habitIcon').value=h?.icon||'other';$('habitGoal').value=h?.goal||8;$('habitUnit').value=h?.unit||'';
  $('frequencyType').value=h?.frequency||'daily';$('weeklyGoal').value=h?.weeklyGoal||3;
  document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.checked=(h?.days||[]).includes(Number(c.value)));
@@ -861,7 +868,8 @@ $('habitForm').addEventListener('submit',e=>{
  const type=$('habitType').value;const frequency=$('frequencyType').value;const days=[...document.querySelectorAll('input[name="frequencyDay"]:checked')].map(c=>Number(c.value));
  if(frequency==='specific'&&!days.length){$('frequencyDaysError').hidden=false;document.querySelector('input[name="frequencyDay"]').focus();return}
   $('frequencyDaysError').hidden=true;
- const data={name,type,icon:$('habitIcon').value,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
+ const startDate=$('habitStartDate').value;if(!startDate||!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)){ $('habitStartDate').focus();return }
+ const data={name,type,icon:$('habitIcon').value,startDate,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
  if(editingId){
    Object.keys(records).forEach(k=>{
     if(!Object.values(records[k]||{}).some(value=>Number(value)>0))return;
