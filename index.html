@@ -116,7 +116,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .evolution-month-nav button:disabled{opacity:.35}
 
 .heat{aspect-ratio:1;border:0;padding:0;width:100%;border-radius:6px;background:#E4E0D7;cursor:pointer}.heat:focus-visible{outline:2px solid var(--pumpkin);outline-offset:2px}
-.heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}.heat.no-planned{background:transparent;border:1px dashed var(--muted)}
+.heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}.heat.no-planned{background:transparent;border:1px dashed var(--muted)}.heat.future{opacity:.42;border:1px solid var(--muted)}.heat.future.no-planned{border-style:dashed}
 .legend{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);justify-content:flex-end;margin-top:10px}
 .legend i{width:10px;height:10px;border-radius:3px;background:#E4E0D7}.legend i:nth-of-type(2){background:#A8C1AA}.legend i:nth-of-type(3){background:#6F987A}.legend i:nth-of-type(4){background:var(--pine)}.legend .no-plan-key{width:10px;height:10px;border:1px dashed var(--muted);background:transparent;border-radius:3px;display:inline-block}
 .week-bars{height:130px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;padding:5px 4px 0;border-bottom:1px solid var(--line)}
@@ -710,9 +710,9 @@ function renderEvolution(){
   const ratio=metrics.expected?metrics.completed/metrics.expected:0;
   const x=document.createElement('button');
   x.type='button';
-  x.className='heat'+(!metrics.expected?' no-planned':ratio>=.9?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');
-  x.title=metrics.expected?`${n}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`:`${n}: sem hábitos previstos`;
-  x.setAttribute('aria-label',metrics.expected?`${fmtDate(d)} — ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos. Abrir dia.`:`${fmtDate(d)} — sem hábitos previstos. Abrir dia.`);
+  x.className='heat'+(!metrics.expected?' no-planned':ratio>=.9?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'')+(!inPeriod?' future':'');
+  x.title=!inPeriod?`${n}: data futura — ainda não contabilizada`+(metrics.expected?' · '+metrics.expected+' hábitos previstos':' · sem hábitos previstos'):metrics.expected?`${n}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`:`${n}: sem hábitos previstos`;
+  x.setAttribute('aria-label',!inPeriod?`${fmtDate(d)} — data futura, ainda não contabilizada${metrics.expected?`; ${metrics.expected} hábitos previstos`:'; sem hábitos previstos'}. Abrir dia.`:metrics.expected?`${fmtDate(d)} — ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos. Abrir dia.`:`${fmtDate(d)} — sem hábitos previstos. Abrir dia.`);
   x.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());switchView('today');renderToday()});
   hm.appendChild(x);
   if(!inPeriod)continue;
