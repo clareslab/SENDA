@@ -532,7 +532,7 @@ function renderAchievements(){
   const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':'locked');
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.label||progress.value}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.label||progress.value}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
-  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Conquistado':'Bloqueado'}</div>`;
+  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?'Desbloqueada':'Bloqueada'}</div>`;
   list.appendChild(row);
  });
 }
