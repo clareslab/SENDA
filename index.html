@@ -55,29 +55,29 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .section-head h2{font-size:16px;letter-spacing:-.03em;color:var(--pine);margin:0}
 .text-btn{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 2px}
 .habit-list{display:flex;flex-direction:column;gap:9px}
-.habit{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:13px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 12px rgba(30,74,61,.025);transition:border-color .2s}
+.habit{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:14px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:11px;box-shadow:0 3px 12px rgba(30,74,61,.025);transition:border-color .2s}
 .habit.done{border-color:rgba(30,74,61,.22);background:#F4F3EB}
 .habit.just-completed{animation:completePulse .55s ease}
 @keyframes completePulse{0%{transform:scale(1)}45%{transform:scale(1.015);border-color:var(--pumpkin);box-shadow:0 0 0 3px rgba(240,122,43,.12)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.habit.just-completed{animation:none}}
 .habit.weekly-reached{border-color:rgba(240,122,43,.28)}
-.habit-icon{width:42px;height:42px;border-radius:13px;background:#E5E9DF;color:var(--pine);display:grid;place-items:center;flex:none}
+.habit-icon{width:40px;height:40px;border-radius:12px;background:#E5E9DF;color:var(--pine);display:grid;place-items:center;grid-column:1;grid-row:1}
 .habit-icon svg{width:20px;height:20px}
-.habit-info{flex:1;min-width:0}
-.habit-name{font-size:14px;font-weight:750;color:var(--pine);margin-bottom:4px}
-.habit-meta{font-size:11px;color:var(--muted);line-height:1.4}
-.habit-status{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:99px;background:#F4E4D5;color:#96501F;font-size:9px;font-weight:800}
-.habit-actions{display:flex;align-items:center;gap:7px}
-.edit-habit{width:29px;height:29px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
+.habit-info{grid-column:2;grid-row:1;min-width:0}
+.habit-name{font-size:15px;line-height:1.3;font-weight:800;color:var(--pine);margin-bottom:5px;overflow-wrap:anywhere}
+.habit-meta{font-size:12px;color:var(--muted);line-height:1.45}
+.habit-status{display:inline-block;margin-top:7px;padding:4px 8px;border-radius:99px;background:#F4E4D5;color:#96501F;font-size:10px;font-weight:800}
+.habit-actions{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px}
+.edit-habit{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
 .edit-habit svg{width:14px;height:14px}
 .edit-habit:active{background:var(--surface-2)}
-.qty-control{display:flex;align-items:center;gap:5px}
-.qty-control button{width:27px;height:27px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--pine);font-weight:800}
-.qty-value{font-size:11px;font-weight:750;min-width:37px;text-align:center;color:var(--pine);font-variant-numeric:tabular-nums}
+.qty-control{display:flex;align-items:center;gap:7px;margin-top:10px}
+.qty-control button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--pine);font-weight:800}
+.qty-value{font-size:12px;font-weight:800;min-width:48px;text-align:center;color:var(--pine);font-variant-numeric:tabular-nums}
 .qty-progress{height:4px;margin-top:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
 .qty-progress span{display:block;height:100%;border-radius:99px;background:var(--pumpkin);transition:width .25s ease}
 .qty-control button:disabled{opacity:.3;cursor:default}
-.check{width:31px;height:31px;border:1.5px solid rgba(30,74,61,.3);border-radius:50%;background:transparent;color:white;display:grid;place-items:center;flex:none;transition:all .18s}
+.check{width:36px;height:36px;border:1.5px solid rgba(30,74,61,.3);border-radius:50%;background:transparent;color:white;display:grid;place-items:center;flex:none;transition:all .18s}
 .check svg{width:16px;height:16px;opacity:0}
 .done .check{background:var(--pine);border-color:var(--pine)}
 .done .check svg{opacity:1}
@@ -195,7 +195,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .confirm-actions .danger-confirm{background:#A34C35;color:#fff;border:0;border-radius:13px;padding:13px;font-size:12px;font-weight:800}
 .settings-back{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 0;margin:0 0 8px}
 @media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:28px;background:var(--sand);box-shadow:var(--shadow);padding-top:26px}.bottom-nav{bottom:20px;border:1px solid var(--line);border-radius:0 0 28px 28px}}
-@media(max-width:360px){.app{padding-left:13px;padding-right:13px}.habit{padding:11px 9px;gap:8px}.habit-icon{width:37px;height:37px}.qty-control{gap:3px}.qty-control button{width:25px;height:25px}}
+@media(max-width:360px){.app{padding-left:13px;padding-right:13px}.habit{padding:11px 9px;grid-template-columns:36px minmax(0,1fr) auto;column-gap:8px}.habit-icon{width:36px;height:36px}.habit-actions{gap:5px}.edit-habit{width:32px;height:32px}.check{width:34px;height:34px}.qty-control{gap:5px}.qty-control button{width:30px;height:30px}}
 </style>
 </head>
 <body>
@@ -602,7 +602,7 @@ function renderToday(){
   let controls=h.type==='quantity'&&!reached?`<div class="qty-control"><button type="button" data-qty="-1" aria-label="Diminuir" ${isFuture?'disabled':''}>−</button><span class="qty-value">${value} ${h.unit}</span><button type="button" data-qty="1" aria-label="Aumentar" ${isFuture?'disabled':''}>+</button></div>`:'';
   const disabled=reached||isFuture?'disabled':'';
   const editIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg>';
-  el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button>${controls}<button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
+  el.innerHTML=`<div class="habit-icon">${icons[h.icon]||icons.other}</div><div class="habit-info"><div class="habit-name">${escapeHtml(h.name)}</div><div class="habit-meta">${meta}</div>${quantityProgress}${controls}${status}</div><div class="habit-actions"><button class="edit-habit" type="button" aria-label="Editar ${escapeHtml(h.name)}" title="Editar hábito">${editIcon}</button><button class="check" type="button" aria-label="${isDone?'Desfazer conclusão':'Concluir hábito'}" ${disabled}>${icons.check}</button></div>`;
   el.querySelector('.check').addEventListener('click',()=>{if(reached||isFuture)return;const previous=getValue(h.id,activeDate),next=isDone?0:(h.type==='quantity'?h.goal:1),newlyUnlocked=setValue(h.id,next,activeDate);if(!isDone)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();const message=weekly?(isDone?'Registro do dia desfeito':'Dia contabilizado na meta semanal'):isDone?'Conclusão desfeita':'Hábito concluído';const feedback=newlyUnlocked.length?message+' · Conquista: '+newlyUnlocked.join(', '):message;if(!isDone)showCompletionUndo(feedback,h.id,activeDate,previous,next);else showToast(feedback)});
   el.querySelectorAll('[data-qty]').forEach(btn=>{const delta=Number(btn.dataset.qty);btn.disabled=isFuture||(delta<0?value<=0:value>=h.goal);btn.addEventListener('click',()=>{if(isFuture)return;const previous=getValue(h.id,activeDate),next=Math.min(h.goal,Math.max(0,value+delta)),newlyUnlocked=setValue(h.id,next,activeDate);if(next>=h.goal&&value<h.goal)completionFeedback={id:h.id,date:dateKey(activeDate)};renderToday();if(next>=h.goal&&value<h.goal){const feedback=newlyUnlocked.length?'Meta concluída · Conquista: '+newlyUnlocked.join(', '):'Meta concluída';showCompletionUndo(feedback,h.id,activeDate,previous,next)}})});
   el.querySelector('.edit-habit').addEventListener('click',()=>openModal(h.id));
