@@ -758,7 +758,7 @@ function renderEvolution(){
   col.style.setProperty('--bar-pct',Math.max(0,pct)+'%');
   col.innerHTML=`<span class="bar-value">${metrics.expected?pct.toFixed(0)+'%':'—'}</span><div class="bar ${i===0?'today':''}" style="height:${Math.max(0,pct)}%" role="img" aria-label="${metrics.expected?pct.toFixed(0)+' por cento de conclusão':'Sem hábitos previstos'}"></div><span class="bar-label"><span>${fmtShort(d).slice(0,3)}</span><span>${d.getDate()}</span></span>`;
   col.title=metrics.expected?`${metrics.completed} de ${metrics.expected} hábitos previstos`:'Sem hábitos previstos';
-  col.setAttribute('aria-label',`Abrir ${fmtDate(d)}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`);
+  col.setAttribute('aria-label',metrics.expected?`Abrir ${fmtDate(d)}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`:`Abrir ${fmtDate(d)}: sem hábitos previstos`);
   const openDay=()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());switchView('today');renderToday()};
   col.addEventListener('click',openDay);
   col.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDay()}});
