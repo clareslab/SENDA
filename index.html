@@ -39,6 +39,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .day .number{font-size:14px;font-weight:750;color:var(--ink)}
 .day .dot{width:5px;height:5px;border-radius:50%;background:transparent}
 .day.day-complete .dot{background:var(--success)}.day.day-partial .dot{background:var(--pumpkin)}
+.day.past{opacity:.82}.day.future{opacity:.42}.day.today:not(.selected){border-color:var(--pumpkin)}
 .day.selected{background:var(--pine);border-color:var(--pine);box-shadow:0 5px 14px rgba(30,74,61,.15)}
 .day.selected .weekday,.day.selected .number{color:var(--sand)}
 .day.selected .dot{background:var(--pumpkin)}.day.selected.day-complete .dot{background:var(--sand)}
@@ -127,6 +128,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .calendar-day.day-complete:after,.calendar-day.day-partial:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}.calendar-day.day-complete:after{background:var(--success)}.calendar-day.day-partial:after{background:var(--pumpkin)}
 .calendar-day.selected{background:var(--pine);color:var(--sand)}
 .calendar-day.selected:after{background:var(--pumpkin)}.calendar-day.selected.day-complete:after{background:var(--sand)}
+.calendar-day.past{color:var(--ink)}.calendar-day.future{color:#A7AEA8;background:rgba(231,223,210,.22)}
 .calendar-day.today:not(.selected){border-color:var(--pumpkin)}
 .calendar-day.empty{visibility:hidden;min-height:42px;padding:0}
 .modal{width:min(100%,490px);background:var(--surface);border-radius:24px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.18);max-height:90dvh;overflow:auto}
@@ -460,10 +462,10 @@ function renderDates(){
  const strip=$('dateStrip');strip.innerHTML='';
  for(let i=-3;i<=3;i++){
   const d=new Date(selectedDate);d.setDate(selectedDate.getDate()+i);
-  const b=document.createElement('button');b.className='day'+(dateKey(d)===dateKey(selectedDate)?' selected':'');
+  const key=dateKey(d),todayKey=dateKey(today),b=document.createElement('button');b.className='day'+(key===dateKey(selectedDate)?' selected':'')+(key<todayKey?' past':key>todayKey?' future':' today');
   const wd=fmtShort(d).slice(0,3),status=dayStatus(d);b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot"></i>`;
   if(status)b.classList.add(status);
-  b.setAttribute('aria-label',`${fmtDate(d)}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
+  b.setAttribute('aria-label',`${fmtDate(d)}${key===todayKey?' — hoje':key>todayKey?' — data futura':key<todayKey?' — data passada':''}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
   b.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());renderToday()});strip.appendChild(b);
  }
  $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
@@ -483,8 +485,9 @@ function renderCalendar(){
   const b=document.createElement('button');b.type='button';b.className='calendar-day';b.textContent=n;
   if(k===dateKey(selectedDate))b.classList.add('selected');
   if(k===dateKey(today))b.classList.add('today');
+  else b.classList.add(k<dateKey(today)?'past':'future');
   const status=dayStatus(d);if(status)b.classList.add(status);
-  b.setAttribute('aria-label',`${fmtDate(d)}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
+  b.setAttribute('aria-label',`${fmtDate(d)}${k===dateKey(today)?' — hoje':k<dateKey(today)?' — data passada':' — data futura'}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
   b.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());closeCalendar();switchView('today');renderToday()});
   grid.appendChild(b);
  }
