@@ -155,7 +155,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .ach-progress{height:5px;background:var(--surface-2);border-radius:9px;overflow:hidden;margin-top:8px}
 .ach-progress-fill{height:100%;background:var(--pumpkin);border-radius:9px}
 .ach-progress-label{font-size:10px;color:var(--muted);margin-top:4px}
-.ach-status{font-size:10px;font-weight:800;color:var(--success);white-space:nowrap}
+.ach-status{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}.ach-status.in-progress{color:var(--pumpkin)}.ach-status.unlocked{color:var(--success)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(25,42,34,.38);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
 .calendar-backdrop{align-items:center}
@@ -567,7 +567,10 @@ function renderAchievements(){
   const row=document.createElement('div');row.className='achievement '+(unlocked?'unlocked':'locked');
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.label||progress.value}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.label||progress.value}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
-  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status" style="${unlocked?'':'color:var(--muted)'}">${unlocked?(achievementUnlockedDates[a.id]?`Desbloqueada em ${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(dateFromKey(achievementUnlockedDates[a.id]))}`:'Desbloqueada'):'Bloqueada'}</div>`;
+  const inProgress=!unlocked&&progress&&progress.value>0;
+  const statusClass=unlocked?'unlocked':inProgress?'in-progress':'not-started';
+  const statusText=unlocked?(achievementUnlockedDates[a.id]?`Desbloqueada em ${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(dateFromKey(achievementUnlockedDates[a.id]))}`:'Desbloqueada'):inProgress?'Em andamento':'Não iniciada';
+  row.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${description}</div>${progressHtml}</div><div class="ach-status ${statusClass}">${statusText}</div>`;
   list.appendChild(row);
  });
 }
