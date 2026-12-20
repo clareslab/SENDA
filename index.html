@@ -192,6 +192,8 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .frequency-days input:focus-visible{outline:2px solid var(--pumpkin);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.frequency-days label{transition:none}}
 .frequency-help{font-size:11px;color:var(--muted);line-height:1.45;margin:2px 0 8px}
+.frequency-error{font-size:11px;color:#A34C35;font-weight:700;line-height:1.4;margin:8px 0 0}
+.frequency-error[hidden]{display:none}
 .primary-btn{width:100%;border:0;border-radius:13px;background:var(--pine);color:var(--sand);padding:14px;font-size:13px;font-weight:800;margin-top:9px}
 .secondary-btn{width:100%;border:1px solid var(--line);border-radius:13px;background:transparent;color:var(--pine);padding:12px;font-size:12px;font-weight:750;margin-top:8px}
 .delete-btn{color:#A34C35}
@@ -330,6 +332,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
             <label><input type="checkbox" name="frequencyDay" value="5">Sex</label>
             <label><input type="checkbox" name="frequencyDay" value="6">Sáb</label>
           </div>
+          <p class="frequency-error" id="frequencyDaysError" role="alert" hidden>Selecione pelo menos um dia para continuar.</p>
         </div>
         <div class="field" id="weeklyGoalField" style="display:none">
           <label for="weeklyGoal">Quantos dias por semana?</label>
@@ -824,10 +827,14 @@ $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop')
 $('habitType').addEventListener('change',()=>{$('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none'});
 function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none';$('frequencyHelp').textContent=f==='specific'?'O hábito aparecerá somente nos dias da semana que você selecionar.':f==='weekly'?'O hábito ficará disponível até atingir a meta. A semana vai de domingo a sábado e a contagem reinicia no domingo.':'O hábito aparecerá todos os dias.'}
 $('frequencyType').addEventListener('change',updateFrequencyFields);
+document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.addEventListener('change',()=>{
+ if(document.querySelector('input[name="frequencyDay"]:checked'))$('frequencyDaysError').hidden=true;
+}));
 $('habitForm').addEventListener('submit',e=>{
  e.preventDefault();const name=$('habitName').value.trim();if(!name)return;
  const type=$('habitType').value;const frequency=$('frequencyType').value;const days=[...document.querySelectorAll('input[name="frequencyDay"]:checked')].map(c=>Number(c.value));
- if(frequency==='specific'&&!days.length){showToast('Selecione pelo menos um dia');return}
+ if(frequency==='specific'&&!days.length){$('frequencyDaysError').hidden=false;document.querySelector('input[name="frequencyDay"]').focus();return}
+  $('frequencyDaysError').hidden=true;
  const data={name,type,icon:$('habitIcon').value,goal:type==='quantity'?Math.max(1,Number($('habitGoal').value)||1):1,unit:type==='quantity'?($('habitUnit').value.trim()||'unidades'):'vez',frequency,days,weeklyGoal:frequency==='weekly'?Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1)):3};
  if(editingId){Object.assign(habits.find(h=>h.id===editingId),data);showToast('Hábito atualizado')}
  else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
