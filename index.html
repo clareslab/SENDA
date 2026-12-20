@@ -450,6 +450,32 @@ function hasSteadyWeek(){
  }
  return false;
 }
+function bestCompletedWeekRate(){
+ const weeks=new Map();
+ Object.keys(records).forEach(k=>{
+  const d=dateFromKey(k),key=dateKey(startOfWeek(d));
+  if(!weeks.has(key))weeks.set(key,startOfWeek(d));
+ });
+ let best=0;
+ weeks.forEach(start=>{
+  const end=new Date(start);end.setDate(end.getDate()+6);
+  if(end>=today)return;
+  let possible=0,done=0;
+  habits.forEach(h=>{
+   if(h.frequency==='weekly'){
+    possible+=h.weeklyGoal;
+    done+=Math.min(h.weeklyGoal,weeklyCount(h,start));
+   }else{
+    for(let i=0;i<7;i++){
+     const d=new Date(start);d.setDate(d.getDate()+i);
+     if(isScheduled(h,d)){possible++;if(completedDaily(h,d))done++}
+    }
+   }
+  });
+  if(possible>0)best=Math.max(best,done/possible*100);
+ });
+ return Math.round(best);
+}
 function calculatePoints(){
  let total=0;
  Object.keys(records).forEach(k=>{
@@ -480,6 +506,10 @@ function renderAchievements(){
   if(a.id==='first_habit')progress={value:Math.min(dates.length,1),target:1,label:'dia com conclusão'};
   if(a.id==='seven_days')progress={value:Math.min(dates.length,7),target:7,label:'de 7 dias com conclusão'};
   if(a.id==='thirty_days')progress={value:Math.min(dates.length,30),target:30,label:'de 30 dias com conclusão'};
+  if(a.id==='steady_week'){
+   const rate=bestCompletedWeekRate();
+   progress={value:Math.min(rate,80),target:80,label:'da melhor semana completa (meta: 80%)'};
+  }
   const row=document.createElement('div');row.className='achievement';
   const progressHtml=progress?`<div class="ach-progress" role="progressbar" aria-label="Progresso: ${progress.value} ${progress.label}" aria-valuemin="0" aria-valuemax="${progress.target}" aria-valuenow="${progress.value}"><div class="ach-progress-fill" style="width:${progress.value/progress.target*100}%"></div></div><div class="ach-progress-label">${progress.value} ${progress.label}</div>`:'';
   const description=a.id==='steady_week'?'Alcance 80% de conclusão em uma semana completa.':a.description;
