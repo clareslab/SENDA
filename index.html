@@ -498,7 +498,8 @@ function renderAchievements(){
  const points=calculatePoints(),next=Math.floor(points/500+1)*500;
  $('pointsTotal').textContent=points;
  $('pointsProgress').style.width=(points%500)/5+'%';
- $('pointsNext').textContent=next+' pontos';
+ $('pointsProgressLabel').textContent=`Faltam ${next-points} pontos`;
+ $('pointsNext').textContent=`Marco: ${next} pontos`;
  const dates=completedHabitDates();
  const list=$('achievementsList');list.innerHTML='';
  achievementDefinitions.forEach(a=>{
