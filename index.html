@@ -136,6 +136,10 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .delete-btn{color:#A34C35}
 .toast{position:fixed;z-index:50;bottom:90px;left:50%;transform:translate(-50%,12px);opacity:0;background:var(--pine);color:var(--sand);border-radius:99px;padding:11px 17px;font-size:12px;font-weight:700;pointer-events:none;transition:.2s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.settings-section{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:16px;margin:14px 0}
+.settings-section h2{font-size:14px;color:var(--pine);margin:0 0 7px}.settings-section p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.danger-btn{width:100%;border:1px solid rgba(163,76,53,.3);border-radius:13px;background:rgba(163,76,53,.06);color:#A34C35;padding:13px;font-size:12px;font-weight:800;margin-top:12px}
+.settings-back{border:0;background:transparent;color:var(--pine);font-size:12px;font-weight:800;padding:8px 0;margin:0 0 8px}
 @media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100dvh - 40px);border:1px solid var(--line);border-radius:28px;background:var(--sand);box-shadow:var(--shadow);padding-top:26px}.bottom-nav{bottom:20px;border:1px solid var(--line);border-radius:0 0 28px 28px}}
 @media(max-width:360px){.app{padding-left:13px;padding-right:13px}.habit{padding:11px 9px;gap:8px}.habit-icon{width:37px;height:37px}.qty-control{gap:3px}.qty-control button{width:25px;height:25px}}
 </style>
@@ -197,6 +201,14 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       </div>
       <div class="panel"><h3 class="panel-title">Marcos pessoais</h3><div id="achievementsList"></div></div>
       <p class="note">As conquistas valorizam a continuidade, não a perfeição.</p>
+    </section>
+
+    <section class="view" id="view-settings">
+      <button class="settings-back" id="settingsBack" type="button">← Voltar</button>
+      <div class="eyebrow">PREFERÊNCIAS</div><h1>Configurações.</h1><p class="subtitle">Gerencie seus dados e o histórico do aplicativo.</p>
+      <div class="settings-section"><h2>Seus dados</h2><p id="settingsDataSummary">Hábitos cadastrados e registros armazenados neste dispositivo.</p></div>
+      <div class="settings-section"><h2>Histórico</h2><p>Apaga conclusões, pontuação e conquistas. Seus hábitos, metas e frequências serão mantidos.</p><button class="danger-btn" id="clearHistoryBtn" type="button">Apagar histórico completo</button></div>
+      <div class="settings-section"><h2>Sobre o Ritmo</h2><p>Aplicativo de acompanhamento de hábitos. Seus dados são armazenados localmente neste dispositivo.</p></div>
     </section>
   </main>
 </div>
@@ -514,6 +526,7 @@ function switchView(name){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  if(name==='evolution')renderEvolution();
  if(name==='achievements'){updateAchievements();renderAchievements();}
+ if(name==='settings')renderSettings();
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 function openModal(id=null){
@@ -543,7 +556,11 @@ $('habitForm').addEventListener('submit',e=>{
  persistState();closeModal();renderToday();
 });
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')});
-$('settingsBtn').addEventListener('click',()=>showToast('Configurações serão definidas em outra etapa'));
+function renderSettings(){const days=Object.keys(records).filter(k=>Object.values(records[k]||{}).some(v=>Number(v)>0)).length;$('settingsDataSummary').textContent=`${habits.length} hábitos cadastrados · ${days} dias com registros · ${calculatePoints()} pontos acumulados.`}
+function clearHistory(){if(!window.confirm('Apagar todo o histórico? Os hábitos cadastrados serão preservados. Esta ação não pode ser desfeita.'))return;records={};unlockedAchievements=[];persistState().then(()=>{renderToday();renderEvolution();renderAchievements();renderSettings();showToast('Histórico apagado')})}
+$('settingsBtn').addEventListener('click',()=>{renderSettings();switchView('settings')});
+$('settingsBack').addEventListener('click',()=>switchView('today'));
+$('clearHistoryBtn').addEventListener('click',clearHistory);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeCalendar()}});
 async function initializeApp(){await loadPersistentState();updateAchievements();renderToday();renderEvolution();renderAchievements();persistState()}
 initializeApp();
