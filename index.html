@@ -909,8 +909,8 @@ function getDialogFocusable(backdrop){
  return [...backdrop.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden&&el.getAttribute('aria-hidden')!=='true'&&el.getClientRects().length);
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Tab'&&!$('confirmBackdrop').classList.contains('open')){
-  const backdrop=$('modalBackdrop').classList.contains('open')?$('modalBackdrop'):$('calendarBackdrop').classList.contains('open')?$('calendarBackdrop'):null;
+ if(e.key==='Tab'){
+  const backdrop=$('confirmBackdrop').classList.contains('open')?$('confirmBackdrop'):$('modalBackdrop').classList.contains('open')?$('modalBackdrop'):$('calendarBackdrop').classList.contains('open')?$('calendarBackdrop'):null;
   if(backdrop){
    const focusable=getDialogFocusable(backdrop);
    if(focusable.length){
