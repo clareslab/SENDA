@@ -38,11 +38,11 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .day .weekday{font-size:10px;font-weight:700}
 .day .number{font-size:14px;font-weight:750;color:var(--ink)}
 .day .dot{width:5px;height:5px;border-radius:50%;background:transparent}
-.day.day-complete .dot{background:var(--success)}.day.day-partial .dot{background:var(--pumpkin)}
+.day.day-complete .dot{background:var(--success)}.day.day-partial .dot{background:var(--pumpkin)}.day.day-no-planned .dot{background:var(--muted)}
 .day.past{opacity:.82}.day.future{opacity:.42}.day.today:not(.selected){border-color:var(--pumpkin)}
 .day.selected{background:var(--pine);border-color:var(--pine);box-shadow:0 5px 14px rgba(30,74,61,.15)}
 .day.selected .weekday,.day.selected .number{color:var(--sand)}
-.day.selected .dot{background:var(--pumpkin)}.day.selected.day-complete .dot{background:var(--sand)}
+.day.selected .dot{background:var(--pumpkin)}.day.selected.day-complete .dot,.day.selected.day-no-planned .dot{background:var(--sand)}
 .progress-card{background:var(--pine);color:var(--sand);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden}
 .progress-card:after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(239,232,220,.12);border-radius:50%;right:-45px;top:-65px;box-shadow:0 0 0 18px rgba(239,232,220,.035),0 0 0 38px rgba(239,232,220,.025)}
 .progress-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
@@ -109,9 +109,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .evolution-month-nav button:disabled{opacity:.35}
 
 .heat{aspect-ratio:1;border:0;padding:0;width:100%;border-radius:6px;background:#E4E0D7;cursor:pointer}.heat:focus-visible{outline:2px solid var(--pumpkin);outline-offset:2px}
-.heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}
+.heat.l1{background:#D3DFD1}.heat.l2{background:#A8C1AA}.heat.l3{background:#6F987A}.heat.l4{background:var(--pine)}.heat.no-planned{background:transparent;border:1px dashed var(--muted)}
 .legend{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);justify-content:flex-end;margin-top:10px}
-.legend i{width:10px;height:10px;border-radius:3px;background:#E4E0D7}.legend i:nth-of-type(2){background:#A8C1AA}.legend i:nth-of-type(3){background:#6F987A}.legend i:nth-of-type(4){background:var(--pine)}
+.legend i{width:10px;height:10px;border-radius:3px;background:#E4E0D7}.legend i:nth-of-type(2){background:#A8C1AA}.legend i:nth-of-type(3){background:#6F987A}.legend i:nth-of-type(4){background:var(--pine)}.legend .no-plan-key{width:10px;height:10px;border:1px dashed var(--muted);background:transparent;border-radius:3px;display:inline-block}
 .week-bars{height:130px;display:flex;align-items:flex-end;justify-content:space-around;gap:12px;padding:5px 4px 0;border-bottom:1px solid var(--line)}
 .bar-col{height:100%;display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
 .bar{width:min(27px,70%);border-radius:7px 7px 3px 3px;background:#A8C1AA;min-height:4px;position:relative}
@@ -157,11 +157,11 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .calendar-month-head button{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--pine);font-size:20px}
 .calendar-today-btn{width:auto;margin:0 0 12px;padding:8px 12px;font-size:11px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .calendar-weekday{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:5px 0}
-.calendar-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:13px 0 4px;color:var(--muted);font-size:10px}.calendar-legend span{display:flex;align-items:center;gap:6px}.calendar-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}.calendar-legend .complete{background:var(--success)}.calendar-legend .partial{background:var(--pumpkin)}
+.calendar-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:13px 0 4px;color:var(--muted);font-size:10px}.calendar-legend span{display:flex;align-items:center;gap:6px}.calendar-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}.calendar-legend .complete{background:var(--success)}.calendar-legend .partial{background:var(--pumpkin)}.calendar-legend .no-planned{background:var(--muted)}
 .calendar-day{position:relative;min-height:42px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);font-size:13px;font-weight:700}
-.calendar-day.day-complete:after,.calendar-day.day-partial:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}.calendar-day.day-complete:after{background:var(--success)}.calendar-day.day-partial:after{background:var(--pumpkin)}
+.calendar-day.day-complete:after,.calendar-day.day-partial:after,.calendar-day.day-no-planned:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}.calendar-day.day-complete:after{background:var(--success)}.calendar-day.day-partial:after{background:var(--pumpkin)}.calendar-day.day-no-planned:after{background:var(--muted)}
 .calendar-day.selected{background:var(--pine);color:var(--sand)}
-.calendar-day.selected:after{background:var(--pumpkin)}.calendar-day.selected.day-complete:after{background:var(--sand)}
+.calendar-day.selected:after{background:var(--pumpkin)}.calendar-day.selected.day-complete:after,.calendar-day.selected.day-no-planned:after{background:var(--sand)}
 .calendar-day.past{color:var(--ink)}.calendar-day.future{color:#A7AEA8;background:rgba(231,223,210,.22)}
 .calendar-day.today:not(.selected){border-color:var(--pumpkin)}
 .calendar-day.empty{visibility:hidden;min-height:42px;padding:0}
@@ -241,7 +241,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="stat"><strong id="monthRate">0%</strong><span>Conclusão no mês</span></div>
         <div class="stat"><strong id="activeDays">0</strong><span>Dias com registros</span></div>
       </div>
-      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
+      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span><span class="no-plan-key"></span><span>Sem hábitos previstos</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
       <div class="panel"><h3 class="panel-title">Comparativo semanal</h3><div class="stats-grid"><div class="stat"><strong id="currentWeekRate">0%</strong><span>Esta semana</span></div><div class="stat"><strong id="previousWeekRate">0%</strong><span>Semana anterior</span></div></div><p id="weekComparisonNote" class="subtitle" style="margin-top:12px">Comparação até o mesmo dia da semana.</p></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
@@ -319,7 +319,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     </form>
   </div>
 </div>
-<div class="modal-backdrop calendar-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><section class="calendar-modal"><div class="calendar-month-head"><button id="calendarPrev" type="button" aria-label="Mês anterior">‹</button><strong id="calendarTitle"></strong><button id="calendarNext" type="button" aria-label="Próximo mês">›</button></div><button class="secondary-btn calendar-today-btn" id="calendarToday" type="button">Ir para hoje</button><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend" aria-label="Legenda do calendário"><span><i class="complete"></i>Dia concluído</span><span><i class="partial"></i>Conclusão parcial</span></div><button class="secondary-btn" id="calendarClose" type="button">Fechar calendário</button></section></div>
+<div class="modal-backdrop calendar-backdrop" id="calendarBackdrop" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><section class="calendar-modal"><div class="calendar-month-head"><button id="calendarPrev" type="button" aria-label="Mês anterior">‹</button><strong id="calendarTitle"></strong><button id="calendarNext" type="button" aria-label="Próximo mês">›</button></div><button class="secondary-btn calendar-today-btn" id="calendarToday" type="button">Ir para hoje</button><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend" aria-label="Legenda do calendário"><span><i class="complete"></i>Dia concluído</span><span><i class="partial"></i>Conclusão parcial</span><span><i class="no-planned"></i>Sem hábitos previstos</span></div><button class="secondary-btn" id="calendarClose" type="button">Fechar calendário</button></section></div>
 <div class="toast" id="toast" role="status"><span id="toastMessage"></span><button id="toastUndo" type="button" hidden>Desfazer</button></div>
 <div class="modal-backdrop confirm-backdrop" id="confirmBackdrop" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage"><section class="confirm-modal"><h3 id="confirmTitle">Confirmar ação</h3><p id="confirmMessage"></p><div class="confirm-actions"><button class="secondary-btn" id="confirmCancel" type="button">Cancelar</button><button class="danger-confirm" id="confirmAccept" type="button">Confirmar</button></div></section></div>
 
@@ -543,7 +543,7 @@ function renderAchievements(){
 function showToast(msg,undoAction=null){const t=$('toast'),undo=$('toastUndo');$('toastMessage').textContent=msg;toastUndoAction=undoAction;undo.hidden=!undoAction;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.remove('show');toastUndoAction=null;undo.hidden=true},undoAction?5000:1900)}
 $('toastUndo').addEventListener('click',()=>{const action=toastUndoAction;toastUndoAction=null;clearTimeout(toastTimer);$('toast').classList.remove('show');$('toastUndo').hidden=true;if(action)action()});
 function showCompletionUndo(message,id,date,previous,next){const targetDate=new Date(date);showToast(message,()=>{if(getValue(id,targetDate)!==next){showToast('Este registro já foi alterado');return}setValue(id,previous,targetDate);renderToday();showToast('Conclusão desfeita')})}
-function dayStatus(date){if(date>today)return '';const {expected,completed}=dayEvolution(date);if(!expected||!completed)return '';return completed>=expected?'day-complete':'day-partial'}
+function dayStatus(date){const {expected,completed}=dayEvolution(date);if(!expected)return 'day-no-planned';if(date>today||!completed)return '';return completed>=expected?'day-complete':'day-partial'}
 function renderDates(){
  const strip=$('dateStrip');strip.innerHTML='';
  for(let i=-3;i<=3;i++){
@@ -551,7 +551,7 @@ function renderDates(){
   const key=dateKey(d),todayKey=dateKey(today),b=document.createElement('button');b.className='day'+(key===dateKey(selectedDate)?' selected':'')+(key<todayKey?' past':key>todayKey?' future':' today');
   const wd=fmtShort(d).slice(0,3),status=dayStatus(d);b.innerHTML=`<span class="weekday">${wd}</span><span class="number">${d.getDate()}</span><i class="dot"></i>`;
   if(status)b.classList.add(status);
-  b.setAttribute('aria-label',`${fmtDate(d)}${key===todayKey?' — hoje':key>todayKey?' — data futura':key<todayKey?' — data passada':''}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':''}`);
+  b.setAttribute('aria-label',`${fmtDate(d)}${key===todayKey?' — hoje':key>todayKey?' — data futura':key<todayKey?' — data passada':''}${status==='day-complete'?' — dia concluído':status==='day-partial'?' — conclusão parcial':status==='day-no-planned'?' — sem hábitos previstos':''}`);
   b.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());renderToday()});strip.appendChild(b);
  }
  $('todayEyebrow').textContent=fmtDate(selectedDate).toLocaleUpperCase('pt-BR');
@@ -677,9 +677,9 @@ function renderEvolution(){
   const ratio=metrics.expected?metrics.completed/metrics.expected:0;
   const x=document.createElement('button');
   x.type='button';
-  x.className='heat'+(ratio>=.9&&metrics.expected?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');
-  x.title=`${n}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`;
-  x.setAttribute('aria-label',`${fmtDate(d)} — ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos. Abrir dia.`);
+  x.className='heat'+(!metrics.expected?' no-planned':ratio>=.9?' l4':ratio>=.65?' l3':ratio>=.35?' l2':ratio>0?' l1':'');
+  x.title=metrics.expected?`${n}: ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos`:`${n}: sem hábitos previstos`;
+  x.setAttribute('aria-label',metrics.expected?`${fmtDate(d)} — ${metrics.completed} de ${metrics.expected} hábitos previstos concluídos. Abrir dia.`:`${fmtDate(d)} — sem hábitos previstos. Abrir dia.`);
   x.addEventListener('click',()=>{selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());switchView('today');renderToday()});
   hm.appendChild(x);
   if(!inPeriod)continue;
@@ -705,7 +705,7 @@ function renderEvolution(){
   monthlyCompleted+=Math.min(target,item.done);
  });
  $('activeDays').textContent=active;
- $('monthRate').textContent=(monthlyExpected?Math.round(monthlyCompleted/monthlyExpected*100):0)+'%';
+ $('monthRate').textContent=monthlyExpected?Math.round(monthlyCompleted/monthlyExpected*100)+'%':'—';
  const elapsedDays=today.getDay()+1;
  const currentWeek=weekProgress(today,elapsedDays);
  const previousReference=new Date(today);previousReference.setDate(today.getDate()-7);
@@ -713,7 +713,7 @@ function renderEvolution(){
  $('currentWeekRate').textContent=currentWeek.rate+'%';
  $('previousWeekRate').textContent=previousWeek.rate+'%';
  const delta=currentWeek.rate-previousWeek.rate;
- $('weekComparisonNote').textContent=!currentWeek.expected&&!previousWeek.expected?'Adicione hábitos para acompanhar sua evolução.':delta>0?`Você está ${delta} pontos percentuais acima da semana anterior.`:delta<0?`Você está ${Math.abs(delta)} pontos percentuais abaixo da semana anterior.`:'Seu ritmo está igual ao da semana anterior.';
+ $('weekComparisonNote').textContent=!currentWeek.expected&&!previousWeek.expected?(habits.length?'Nenhum hábito previsto nestas semanas.':'Adicione hábitos para acompanhar sua evolução.'):delta>0?`Você está ${delta} pontos percentuais acima da semana anterior.`:delta<0?`Você está ${Math.abs(delta)} pontos percentuais abaixo da semana anterior.`:'Seu ritmo está igual ao da semana anterior.';
 
 
  const bars=$('weekBars');bars.innerHTML='';
