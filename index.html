@@ -107,6 +107,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .bar{width:min(27px,70%);border-radius:7px 7px 3px 3px;background:#A8C1AA;min-height:4px;position:relative}
 .bar.today{background:var(--pine)}
 .bar-label{font-size:10px;color:var(--muted)}
+.bar-col{position:relative}
+.bar-value{position:absolute;bottom:calc(var(--bar-pct) + 19px);font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+
 .habit-stat{padding:12px 0;border-bottom:1px solid var(--line)}
 .habit-stat:last-child{border:0;padding-bottom:0}
 .habit-stat-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}
@@ -634,7 +637,8 @@ function renderEvolution(){
   const metrics=dayEvolution(d);
   const pct=metrics.expected?metrics.completed/metrics.expected*100:0;
   const col=document.createElement('div');col.className='bar-col';
-  col.innerHTML=`<div class="bar ${i===0?'today':''}" style="height:${Math.max(0,pct)}%"></div><span class="bar-label">${fmtShort(d).slice(0,3)}</span>`;
+  col.style.setProperty('--bar-pct',Math.max(0,pct)+'%');
+  col.innerHTML=`<span class="bar-value">${metrics.expected?pct.toFixed(0)+'%':'—'}</span><div class="bar ${i===0?'today':''}" style="height:${Math.max(0,pct)}%" role="img" aria-label="${metrics.expected?pct.toFixed(0)+' por cento de conclusão':'Sem hábitos previstos'}"></div><span class="bar-label">${fmtShort(d).slice(0,3)}</span>`;
   col.title=metrics.expected?`${metrics.completed} de ${metrics.expected} hábitos previstos`:'Sem hábitos previstos';
   bars.appendChild(col);
  }
