@@ -825,8 +825,9 @@ $('addBtn').addEventListener('click',()=>openModal());
 $('closeModal').addEventListener('click',closeModal);
 $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
 $('habitType').addEventListener('change',()=>{$('quantityFields').style.display=$('habitType').value==='quantity'?'grid':'none'});
-function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none';$('frequencyHelp').textContent=f==='specific'?'O hábito aparecerá somente nos dias da semana que você selecionar.':f==='weekly'?'O hábito ficará disponível até atingir a meta. A semana vai de domingo a sábado e a contagem reinicia no domingo.':'O hábito aparecerá todos os dias.'}
+function updateFrequencyFields(){const f=$('frequencyType').value;$('specificDaysField').style.display=f==='specific'?'flex':'none';$('weeklyGoalField').style.display=f==='weekly'?'flex':'none';const weeklyGoal=Math.min(7,Math.max(1,Number($('weeklyGoal').value)||1));$('frequencyHelp').textContent=f==='specific'?'O hábito aparecerá somente nos dias da semana que você selecionar.':f==='weekly'?`O hábito ficará disponível até você registrar ${weeklyGoal} dias. Depois, ficará concluído até domingo, quando a contagem reinicia.`:'O hábito aparecerá todos os dias.'}
 $('frequencyType').addEventListener('change',updateFrequencyFields);
+$('weeklyGoal').addEventListener('input',updateFrequencyFields);
 document.querySelectorAll('input[name="frequencyDay"]').forEach(c=>c.addEventListener('change',()=>{
  if(document.querySelector('input[name="frequencyDay"]:checked'))$('frequencyDaysError').hidden=true;
 }));
