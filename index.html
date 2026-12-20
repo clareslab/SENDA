@@ -98,6 +98,9 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .stat strong{display:block;font-size:25px;letter-spacing:-.05em;color:var(--pine)}
 .stat span{font-size:11px;color:var(--muted)}
 .heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heatmap-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.heatmap-weekdays span{text-align:center;font-size:9px;font-weight:700;color:var(--muted)}
+
 .evolution-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .evolution-month-head .panel-title{margin:0}
 .evolution-month-nav{display:flex;align-items:center;gap:8px}
@@ -226,7 +229,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
         <div class="stat"><strong id="monthRate">0%</strong><span>Conclusão no mês</span></div>
         <div class="stat"><strong id="activeDays">0</strong><span>Dias com registros</span></div>
       </div>
-      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
+      <div class="panel"><div class="evolution-month-head"><h3 class="panel-title">Consistência no mês</h3><div class="evolution-month-nav"><button id="previousEvolutionMonth" type="button" aria-label="Mês anterior">‹</button><strong id="evolutionMonthLabel"></strong><button id="nextEvolutionMonth" type="button" aria-label="Próximo mês">›</button></div></div><div class="heatmap-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="heatmap" id="heatmap"></div><div class="legend"><span>Menos</span><i></i><i></i><i></i><i></i><span>Mais</span></div></div>
       <div class="panel"><h3 class="panel-title">Últimos 7 dias</h3><div class="week-bars" id="weekBars"></div></div>
       <div class="panel"><h3 class="panel-title">Comparativo semanal</h3><div class="stats-grid"><div class="stat"><strong id="currentWeekRate">0%</strong><span>Esta semana</span></div><div class="stat"><strong id="previousWeekRate">0%</strong><span>Semana anterior</span></div></div><p id="weekComparisonNote" class="subtitle" style="margin-top:12px">Comparação até o mesmo dia da semana.</p></div>
       <div class="panel"><h3 class="panel-title">Hábitos em destaque</h3><div id="habitStats"></div></div>
