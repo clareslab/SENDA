@@ -522,9 +522,9 @@ function renderAchievements(){
  achievementDefinitions.forEach(a=>{
   const unlocked=unlockedAchievements.includes(a.id);
   let progress=null;
-  if(a.id==='first_habit')progress={value:Math.min(dates.length,1),target:1,label:'dia com conclusão'};
-  if(a.id==='seven_days')progress={value:Math.min(dates.length,7),target:7,label:'de 7 dias com conclusão'};
-  if(a.id==='thirty_days')progress={value:Math.min(dates.length,30),target:30,label:'de 30 dias com conclusão'};
+  if(a.id==='first_habit'){const value=Math.min(dates.length,1);progress={value,target:1,label:`${value}/1 dia com conclusão`};}
+  if(a.id==='seven_days'){const value=Math.min(dates.length,7);progress={value,target:7,label:`${value}/7 dias com conclusão`};}
+  if(a.id==='thirty_days'){const value=Math.min(dates.length,30);progress={value,target:30,label:`${value}/30 dias com conclusão`};}
   if(a.id==='steady_week'){
    const rate=bestCompletedWeekRate(),value=unlocked?80:Math.min(rate,80);
    progress={value,target:80,label:unlocked?'80% — meta atingida':`${value}% da melhor semana completa (meta: 80%)`};
