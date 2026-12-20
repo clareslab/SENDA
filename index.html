@@ -107,6 +107,14 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .bar{width:min(27px,70%);border-radius:7px 7px 3px 3px;background:#A8C1AA;min-height:4px;position:relative}
 .bar.today{background:var(--pine)}
 .bar-label{font-size:10px;color:var(--muted)}
+.habit-stat{padding:12px 0;border-bottom:1px solid var(--line)}
+.habit-stat:last-child{border:0;padding-bottom:0}
+.habit-stat-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}
+.habit-stat-name{font-weight:700;color:var(--pine);min-width:0;overflow-wrap:anywhere}
+.habit-stat-value{color:var(--muted);white-space:nowrap;font-size:11px}
+.habit-stat-track{height:6px;background:#E4E0D7;border-radius:8px;overflow:hidden;margin-top:8px}
+.habit-stat-fill{height:100%;background:var(--pine);border-radius:8px}
+
 .achievement{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
 .achievement:last-child{border:0;padding-bottom:0}
 .ach-icon{width:43px;height:43px;border-radius:14px;background:#F4E4D5;color:var(--pumpkin);display:grid;place-items:center;flex:none}
@@ -636,14 +644,34 @@ function renderEvolution(){
   return;
  }
  habits.forEach(h=>{
-  let count=0;
-  for(let n=1;n<=today.getDate();n++){
-   const d=new Date(today.getFullYear(),today.getMonth(),n);
-   if(isExpectedOnDate(h,d)&&completedDaily(h,d))count++;
+  let expected=0,done=0;
+  if(h.frequency==='weekly'){
+   const weeks=new Map();
+   for(let n=1;n<=today.getDate();n++){
+    const d=new Date(today.getFullYear(),today.getMonth(),n);
+    const key=dateKey(startOfWeek(d));
+    if(!weeks.has(key))weeks.set(key,{date:startOfWeek(d),count:0});
+    if(isExpectedOnDate(h,d))weeks.get(key).count++;
+   }
+   weeks.forEach(item=>{
+    const target=Math.min(h.weeklyGoal,item.count);
+    expected+=target;
+    let completed=0;
+    for(let i=0;i<7;i++){
+     const d=new Date(item.date);d.setDate(item.date.getDate()+i);
+     if(d.getMonth()===today.getMonth()&&d.getFullYear()===today.getFullYear()&&d<=today&&completedDaily(h,d))completed++;
+    }
+    done+=Math.min(target,completed);
+   });
+  }else{
+   for(let n=1;n<=today.getDate();n++){
+    const d=new Date(today.getFullYear(),today.getMonth(),n);
+    if(isScheduled(h,d)){expected++;if(completedDaily(h,d))done++}
+   }
   }
-  const row=document.createElement('div');
-  row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px';
-  row.innerHTML=`<span style="font-weight:700;color:var(--pine)">${escapeHtml(h.name)}</span><span style="color:var(--muted)">${count} dias concluídos</span>`;
+  const rate=expected?Math.round(done/expected*100):0;
+  const row=document.createElement('div');row.className='habit-stat';
+  row.innerHTML=`<div class="habit-stat-head"><span class="habit-stat-name">${escapeHtml(h.name)}</span><span class="habit-stat-value">${done}/${expected} · ${rate}%</span></div><div class="habit-stat-track" role="progressbar" aria-label="Conclusão de ${escapeHtml(h.name)} no mês" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}"><div class="habit-stat-fill" style="width:${rate}%"></div></div>`;
   stats.appendChild(row);
  });
 }
