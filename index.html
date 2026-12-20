@@ -645,7 +645,7 @@ function weekProgress(referenceDate,daysCount){
  const start=startOfWeek(referenceDate);let expected=0,completed=0;
  habits.forEach(h=>{
   if(h.frequency==='weekly'){
-   expected+=h.weeklyGoal;let count=0;
+   expected+=Math.min(h.weeklyGoal,daysCount);let count=0;
    for(let i=0;i<daysCount;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(completedDaily(h,d))count++}
    completed+=Math.min(h.weeklyGoal,count);
   }else{
