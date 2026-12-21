@@ -75,6 +75,21 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function reminderResponse(morningEnabled, eveningEnabled, updatedAt = null) {
+  const morning = Boolean(morningEnabled);
+  const evening = Boolean(eveningEnabled);
+  const reminderTime =
+    morning && !evening ? "08:30" : evening && !morning ? "20:30" : null;
+
+  return {
+    morning_enabled: morning,
+    evening_enabled: evening,
+    enabled: morning || evening,
+    reminder_time: reminderTime,
+    updated_at: updatedAt,
+  };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -93,50 +108,91 @@ export default {
 
       if (request.method === "GET") {
         const row = await env.DB.prepare(
-          "SELECT reminder_time, updated_at FROM reminders WHERE telegram_user_id = ?"
+          "SELECT morning_enabled, evening_enabled, updated_at FROM reminders WHERE telegram_user_id = ?"
         )
           .bind(auth.userId)
           .first();
 
-        return jsonResponse({
-          enabled: Boolean(row?.reminder_time),
-          reminder_time: row?.reminder_time ?? null,
-          updated_at: row?.updated_at ?? null,
-        });
+        return jsonResponse(
+          reminderResponse(
+            row?.morning_enabled ?? 0,
+            row?.evening_enabled ?? 0,
+            row?.updated_at ?? null
+          )
+        );
       }
 
       if (request.method === "POST") {
-        let body = {};
+        let body;
         try {
           body = await request.json();
         } catch {
           return jsonResponse({ error: "JSON inválido" }, 400);
         }
 
-        const reminderTime = body?.reminder_time;
-        if (reminderTime !== "08:30" && reminderTime !== "20:30") {
-          return jsonResponse(
-            { error: "Horário inválido. Use '08:30' ou '20:30'." },
-            400
-          );
+        let morningEnabled;
+        let eveningEnabled;
+
+        // Compatibilidade temporária com clientes da versão anterior.
+        if (
+          body &&
+          (body.reminder_time === "08:30" || body.reminder_time === "20:30") &&
+          body.morning_enabled === undefined &&
+          body.evening_enabled === undefined
+        ) {
+          morningEnabled = body.reminder_time === "08:30";
+          eveningEnabled = body.reminder_time === "20:30";
+        } else {
+          if (
+            !body ||
+            typeof body.morning_enabled !== "boolean" ||
+            typeof body.evening_enabled !== "boolean"
+          ) {
+            return jsonResponse(
+              {
+                error:
+                  "Informe morning_enabled e evening_enabled como valores booleanos.",
+              },
+              400
+            );
+          }
+
+          morningEnabled = body.morning_enabled;
+          eveningEnabled = body.evening_enabled;
         }
 
         const now = Math.floor(Date.now() / 1000);
+        // A coluna antiga continua preenchida para compatibilidade com versões anteriores.
+        const legacyReminderTime =
+          morningEnabled && !eveningEnabled ? "08:30" : "20:30";
+
         await env.DB.prepare(
-          `INSERT INTO reminders (telegram_user_id, reminder_time, updated_at)
-           VALUES (?, ?, ?)
+          `INSERT INTO reminders (
+             telegram_user_id,
+             reminder_time,
+             morning_enabled,
+             evening_enabled,
+             updated_at
+           )
+           VALUES (?, ?, ?, ?, ?)
            ON CONFLICT(telegram_user_id) DO UPDATE SET
              reminder_time = excluded.reminder_time,
+             morning_enabled = excluded.morning_enabled,
+             evening_enabled = excluded.evening_enabled,
              updated_at = excluded.updated_at`
         )
-          .bind(auth.userId, reminderTime, now)
+          .bind(
+            auth.userId,
+            legacyReminderTime,
+            morningEnabled ? 1 : 0,
+            eveningEnabled ? 1 : 0,
+            now
+          )
           .run();
 
-        return jsonResponse({
-          enabled: true,
-          reminder_time: reminderTime,
-          updated_at: now,
-        });
+        return jsonResponse(
+          reminderResponse(morningEnabled, eveningEnabled, now)
+        );
       }
 
       if (request.method === "DELETE") {
@@ -146,10 +202,7 @@ export default {
           .bind(auth.userId)
           .run();
 
-        return jsonResponse({
-          enabled: false,
-          reminder_time: null,
-        });
+        return jsonResponse(reminderResponse(false, false));
       }
 
       return jsonResponse({ error: "Método não permitido" }, 405);
