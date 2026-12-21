@@ -75,6 +75,24 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function secretMatches(provided, expected) {
+  if (!provided || !expected) return false;
+  return timingSafeEqual(encoder.encode(provided), encoder.encode(expected));
+}
+
+async function sendTelegramMessage(botToken, chatId, message) {
+  const response = await fetch(
+    `https://api.telegram.org/bot${botToken}/sendMessage`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: message }),
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
 function reminderResponse(morningEnabled, eveningEnabled, updatedAt = null) {
   const morning = Boolean(morningEnabled);
   const evening = Boolean(eveningEnabled);
@@ -100,6 +118,103 @@ export default {
         version: "2026-12-21-auth-check",
         telegramTokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN),
       });
+    }
+
+    if (url.pathname === "/api/telegram/configure-webhook") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Método não permitido" }, 405);
+      }
+
+      const authorization = request.headers.get("Authorization") || "";
+      const providedSecret = authorization.startsWith("Bearer ")
+        ? authorization.slice(7)
+        : "";
+
+      if (!secretMatches(providedSecret, env.TELEGRAM_WEBHOOK_SECRET)) {
+        return jsonResponse({ error: "Não autorizado" }, 401);
+      }
+
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        return jsonResponse({ error: "TELEGRAM_BOT_TOKEN não configurado" }, 503);
+      }
+
+      const webhookUrl = "https://senda.fvclares.workers.dev/api/telegram/webhook";
+      // A configuração do webhook usa o método setWebhook da Bot API.
+      const setupResponse = await fetch(
+        `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: webhookUrl,
+            secret_token: env.TELEGRAM_WEBHOOK_SECRET,
+            allowed_updates: ["message"],
+          }),
+        }
+      );
+      const setupData = await setupResponse.json().catch(() => ({}));
+
+      if (!setupResponse.ok || !setupData.ok) {
+        console.error("Falha ao configurar webhook do SENDA:", setupData.description);
+        return jsonResponse(
+          { error: setupData.description || "Não foi possível configurar o webhook." },
+          502
+        );
+      }
+
+      return jsonResponse({ ok: true, webhookConfigured: true });
+    }
+
+    if (url.pathname === "/api/telegram/webhook") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Método não permitido" }, 405);
+      }
+
+      const receivedSecret =
+        request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+      if (!secretMatches(receivedSecret, env.TELEGRAM_WEBHOOK_SECRET)) {
+        return jsonResponse({ error: "Webhook não autorizado" }, 401);
+      }
+
+      let update;
+      try {
+        update = await request.json();
+      } catch {
+        return jsonResponse({ ok: true });
+      }
+
+      const message = update?.message;
+      const senderId = String(message?.from?.id || "");
+      const chatId = String(message?.chat?.id || "");
+      const isPrivateChat = message?.chat?.type === "private";
+      const command = String(message?.text || "").trim();
+
+      if (
+        !env.TELEGRAM_BOT_TOKEN ||
+        !env.TELEGRAM_ADMIN_USER_ID ||
+        senderId !== String(env.TELEGRAM_ADMIN_USER_ID) ||
+        chatId !== String(env.TELEGRAM_ADMIN_USER_ID) ||
+        !isPrivateChat ||
+        !/^\/notificacao(?:@\w+)?(?:\s|$)/i.test(command)
+      ) {
+        return jsonResponse({ ok: true });
+      }
+
+      try {
+        const { response, data } = await sendTelegramMessage(
+          env.TELEGRAM_BOT_TOKEN,
+          chatId,
+          "Teste de notificação do SENDA: integração com o Telegram ativa. Os envios automáticos estão prontos para operar conforme os horários configurados."
+        );
+
+        if (!response.ok || !data.ok) {
+          console.error("Falha ao responder ao comando /notificacao:", data.description);
+        }
+      } catch (error) {
+        console.error("Erro ao responder ao comando /notificacao:", error?.message || String(error));
+      }
+
+      return jsonResponse({ ok: true });
     }
 
     if (url.pathname === "/api/reminder") {
