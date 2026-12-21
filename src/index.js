@@ -216,6 +216,68 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    // Implementado na Etapa 4
+    const morningCron = "30 11 * * *";
+    const eveningCron = "30 23 * * *";
+
+    let preferenceColumn;
+    let message;
+
+    if (event.cron === morningCron) {
+      preferenceColumn = "morning_enabled";
+      message =
+        "Bom dia! Está na hora de acompanhar seus hábitos. Abra o SENDA e registre seu progresso.";
+    } else if (event.cron === eveningCron) {
+      preferenceColumn = "evening_enabled";
+      message =
+        "Boa noite! Reserve um momento para registrar seus hábitos no SENDA e acompanhar seu dia.";
+    } else {
+      console.warn("Cron do SENDA não reconhecido:", event.cron);
+      return;
+    }
+
+    if (!env.TELEGRAM_BOT_TOKEN) {
+      console.error("TELEGRAM_BOT_TOKEN não configurado.");
+      return;
+    }
+
+    const query = `SELECT telegram_user_id FROM reminders WHERE ${preferenceColumn} = 1`;
+    const result = await env.DB.prepare(query).all();
+    const recipients = result.results || [];
+
+    console.log(`SENDA: ${recipients.length} destinatário(s) para ${preferenceColumn}.`);
+
+    for (const recipient of recipients) {
+      const chatId = recipient.telegram_user_id;
+      if (!chatId) continue;
+
+      try {
+        const response = await fetch(
+          `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: message,
+            }),
+          }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.ok) {
+          console.error("Falha ao enviar lembrete do SENDA:", {
+            chatId,
+            status: response.status,
+            description: data.description || "Erro não especificado pelo Telegram.",
+          });
+        }
+      } catch (error) {
+        console.error("Erro de comunicação ao enviar lembrete do SENDA:", {
+          chatId,
+          message: error?.message || String(error),
+        });
+      }
+    }
   },
 };
