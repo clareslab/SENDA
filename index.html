@@ -215,6 +215,10 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .reminder-option span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .reminder-option input{width:20px;height:20px;accent-color:var(--pine);flex:none}
 .reminder-status{margin-top:10px!important;font-size:11px!important;min-height:16px}
+.telegram-profile-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.telegram-profile-row span{color:var(--muted);flex:none}
+.telegram-profile-row strong{color:var(--pine);text-align:right;overflow-wrap:anywhere}
+#copyTelegramIdBtn:disabled{opacity:.45;cursor:not-allowed}
 .danger-btn{width:100%;border:1px solid rgba(163,76,53,.3);border-radius:13px;background:rgba(163,76,53,.06);color:#A34C35;padding:13px;font-size:12px;font-weight:800;margin-top:12px}
 .confirm-backdrop{z-index:40;align-items:center}
 .confirm-modal{width:min(100%,390px);background:var(--surface);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
@@ -297,6 +301,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
     return {
       isTelegram: () => Boolean(getInitData()),
+      getUser: () => tg?.initDataUnsafe?.user || null,
       getReminder: () => request("GET"),
       setReminder: (reminderTime) => request("POST", { reminder_time: reminderTime }),
       setReminders: (morningEnabled, eveningEnabled) =>
@@ -360,6 +365,15 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     </section>
 
     <section class="view" id="view-settings">
+      <div class="settings-section">
+        <h2>Conta Telegram</h2>
+        <p>Dados da conta usada para abrir o SENDA pelo Telegram.</p>
+        <div class="telegram-profile-row"><span>Nome</span><strong id="telegramUserName">Não disponível</strong></div>
+        <div class="telegram-profile-row"><span>Usuário</span><strong id="telegramUserUsername">Não informado</strong></div>
+        <div class="telegram-profile-row"><span>ID do Telegram</span><strong id="telegramUserId">Não disponível</strong></div>
+        <button class="secondary-btn" id="copyTelegramIdBtn" type="button" disabled>Copiar ID do Telegram</button>
+        <p class="reminder-status" id="telegramProfileStatus" role="status" aria-live="polite">Aguardando dados do Telegram...</p>
+      </div>
       <div class="settings-section">
         <h2>Lembretes</h2>
         <p>Escolha em quais horários deseja receber lembretes pelo Telegram.</p>
@@ -1063,8 +1077,37 @@ async function saveReminderSettings(){
 $('morningReminder').addEventListener('change',saveReminderSettings);
 $('eveningReminder').addEventListener('change',saveReminderSettings);
 
+function loadTelegramProfile(){
+ const user=SendaRemindersAPI.getUser();
+ const name=$('telegramUserName');
+ const username=$('telegramUserUsername');
+ const id=$('telegramUserId');
+ const copyButton=$('copyTelegramIdBtn');
+ const status=$('telegramProfileStatus');
+ if(!user?.id){
+  status.textContent='Abra o SENDA pelo Telegram para consultar os dados da sua conta.';
+  return;
+ }
+ name.textContent=[user.first_name,user.last_name].filter(Boolean).join(' ')||'Não informado';
+ username.textContent=user.username?'@'+user.username:'Não informado';
+ id.textContent=String(user.id);
+ copyButton.disabled=false;
+ status.textContent='Dados recebidos do Telegram.';
+}
+$('copyTelegramIdBtn').addEventListener('click',async()=>{
+ const user=SendaRemindersAPI.getUser();
+ if(!user?.id)return;
+ try{
+  await navigator.clipboard.writeText(String(user.id));
+  showToast('ID do Telegram copiado');
+ }catch(error){
+  showToast('Não foi possível copiar o ID neste dispositivo');
+ }
+});
+
 async function initializeApp(){
  await loadPersistentState();
+ loadTelegramProfile();
  await loadReminderSettings();
  refreshDateReference();
  updateAchievements();
