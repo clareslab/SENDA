@@ -95,7 +95,11 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return jsonResponse({ ok: true });
+      return jsonResponse({
+        ok: true,
+        version: "2026-12-21-auth-check",
+        telegramTokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN),
+      });
     }
 
     if (url.pathname === "/api/reminder") {
