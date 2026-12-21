@@ -94,7 +94,15 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .add-habit:focus-visible{outline:3px solid var(--pumpkin);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.add-habit{transition:none}}
 .note{margin:22px 4px 0;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
-.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:rgba(248,245,239,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+.habits-filter{display:flex;gap:7px;margin:16px 0}
+.habits-filter button{border:1px solid var(--line);border-radius:99px;padding:8px 13px;background:transparent;color:var(--muted);font-size:11px;font-weight:800}
+.habits-filter button.active{background:var(--pine);border-color:var(--pine);color:#fff}
+.managed-habit{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:11px;align-items:center;background:var(--surface);border:1px solid rgba(30,74,61,.08);border-radius:15px;padding:13px;margin-bottom:9px}
+.managed-habit.inactive{opacity:.65}
+.managed-actions{display:flex;flex-direction:column;gap:6px}
+.managed-actions button{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--white);color:var(--pine);font-size:10px;font-weight:800}
+.managed-actions .primary{background:var(--pine);border-color:var(--pine);color:#fff}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:rgba(248,245,239,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
 .nav-item{border:0;background:transparent;color:#89958D;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;font-size:10px;font-weight:700}
 .nav-item svg{width:20px;height:20px}
 .nav-item.active{color:var(--pine)}
@@ -339,6 +347,13 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       <p class="note">Não precisa ser perfeito. Só precisa continuar.</p>
     </section>
 
+    <section class="view" id="view-habits">
+      <div class="eyebrow">GERENCIAMENTO</div><h1>Seus hábitos.</h1><p class="subtitle">Consulte e organize todas as atividades da sua rotina.</p>
+      <div class="section-head" style="margin-top:20px"><strong id="habitsCount" class="subtitle">0 hábitos</strong><button class="text-btn" id="manageAddBtn" type="button">＋ Novo hábito</button></div>
+      <div class="habits-filter" role="group" aria-label="Filtrar hábitos"><button type="button" class="active" data-habit-filter="all">Todos</button><button type="button" data-habit-filter="active">Ativos</button><button type="button" data-habit-filter="inactive">Inativos</button></div>
+      <div id="managedHabitList" aria-live="polite"></div>
+    </section>
+
     <section class="view" id="view-evolution">
       <div class="eyebrow">VISÃO GERAL</div><h1>Sua evolução.</h1><p class="subtitle">O progresso aparece quando você olha para trás.</p>
       <div class="stats-grid" style="margin-top:22px">
@@ -395,6 +410,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 
 <nav class="bottom-nav" aria-label="Navegação principal">
   <button class="nav-item active" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9h18"/></svg><span>Hoje</span></button>
+  <button class="nav-item" data-view="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Hábitos</span></button>
   <button class="nav-item" data-view="evolution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg><span>Evolução</span></button>
   <button class="nav-item" data-view="achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg><span>Conquistas</span></button>
   <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Configurações</span></button>
@@ -543,6 +559,7 @@ function persistState(){
 }
 
 let editingId=null;
+let habitsFilter='all';
 let toastTimer;
 let completionFeedback=null;
 let pendingConfirmation=null;
@@ -729,12 +746,32 @@ $('calendarPrev').addEventListener('click',()=>{calendarMonth.setMonth(calendarM
 $('calendarNext').addEventListener('click',()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()});
 $('calendarClose').addEventListener('click',closeCalendar);
 $('calendarBackdrop').addEventListener('click',e=>{if(e.target===$('calendarBackdrop'))closeCalendar()});
+function renderHabits(){
+ const list=$('managedHabitList');list.innerHTML='';
+ const filtered=habits.filter(h=>habitsFilter==='all'||(habitsFilter==='active'?h.active!==false:h.active===false));
+ $('habitsCount').textContent=filtered.length===1?'1 hábito':filtered.length+' hábitos';
+ document.querySelectorAll('[data-habit-filter]').forEach(b=>b.classList.toggle('active',b.dataset.habitFilter===habitsFilter));
+ if(!filtered.length){list.innerHTML='<div class="empty"><strong>Nenhum hábito nesta lista</strong><p>Adicione um hábito ou altere o filtro.</p></div>';return}
+ filtered.forEach(h=>{
+  const active=h.active!==false;
+  const frequency=h.frequency==='weekly'?'Meta de '+h.weeklyGoal+' dias por semana':h.frequency==='specific'?'Dias específicos':'Todos os dias';
+  const detail=h.type==='quantity'?'Meta: '+h.goal+' '+escapeHtml(h.unit)+' por dia · ':'';
+  const card=document.createElement('article');card.className='managed-habit'+(active?'':' inactive');
+  card.innerHTML='<div class="habit-icon">'+(icons[h.icon]||icons.other)+'</div><div class="habit-info"><div class="habit-name">'+escapeHtml(h.name)+'</div><div class="habit-meta">'+detail+frequency+'</div><span class="managed-habit-status">'+(active?'Hábito ativo':'Hábito inativo')+'</span></div><div class="managed-actions"><button type="button" class="primary" data-edit>Editar</button><button type="button" data-toggle>'+(active?'Desativar':'Reativar')+'</button></div>';
+  card.querySelector('[data-edit]').addEventListener('click',()=>openModal(h.id));
+  card.querySelector('[data-toggle]').addEventListener('click',()=>openConfirmation(active?'Desativar hábito?':'Reativar hábito?',active?'O hábito deixará de aparecer na rotina. Os registros anteriores serão preservados.':'O hábito voltará a aparecer na rotina.',active?'Desativar':'Reativar',()=>{h.active=!active;h.archivedAt=active?dateKey(today):null;persistState();renderHabits();renderToday();showToast(active?'Hábito desativado':'Hábito reativado')}));
+  list.appendChild(card);
+ });
+}
+document.querySelectorAll('[data-habit-filter]').forEach(b=>b.addEventListener('click',()=>{habitsFilter=b.dataset.habitFilter;renderHabits()}));
+$('manageAddBtn').addEventListener('click',()=>openModal());
 function renderToday(){
  selectedDate=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),selectedDate.getDate());
  const activeDate=new Date(selectedDate.getTime());const isFuture=isFutureDate(activeDate);
  renderDates();
  const list=$('habitList');list.innerHTML='';
  habits.forEach(h=>{
+  if(h.active===false)return;
   if(!isScheduled(h,activeDate))return;
   const dayHabit=getHabitForDate(h,activeDate);
   const value=getValue(h.id,activeDate);const weekly=dayHabit.frequency==='weekly';const count=weekly?weeklyCount(dayHabit,activeDate):0;
@@ -771,6 +808,7 @@ function weeklyCompletedBefore(h,date){
  return count;
 }
 function isExpectedOnDate(h,date){
+ if(h.active===false&&h.archivedAt&&dateKey(date)>=h.archivedAt)return false;
  const historical=getHabitForDate(h,date);
  if(isBeforeHabitStart(historical,date))return false;
  if(historical.frequency==='specific')return (historical.days||[]).includes(date.getDay());
@@ -909,6 +947,7 @@ function renderEvolution(){
 function switchView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name==='habits')renderHabits();
  if(name==='evolution')renderEvolution();
  if(name==='achievements'){updateAchievements();renderAchievements();}
 }
@@ -1111,7 +1150,7 @@ async function initializeApp(){
  await loadReminderSettings();
  refreshDateReference();
  updateAchievements();
- renderToday();renderEvolution();renderAchievements();persistState();
+ renderToday();renderHabits();renderEvolution();renderAchievements();persistState();
  scheduleDateRefresh();
 }
 initializeApp();
