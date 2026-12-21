@@ -115,7 +115,7 @@ export default {
     if (url.pathname === "/api/health") {
       return jsonResponse({
         ok: true,
-        version: "2026-12-21-auth-check",
+        version: "2026-12-21-notification-command",
         telegramTokenConfigured: Boolean(env.TELEGRAM_BOT_TOKEN),
       });
     }
