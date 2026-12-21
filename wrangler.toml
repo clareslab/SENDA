@@ -1,0 +1,16 @@
+name = "senda"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "senda-reminders"
+database_id = "6e272104-2858-4f3d-91e0-a1099ef6c2fb"
+
+[triggers]
+# America/Belem (UTC-3): 08:30 = 11:30 UTC | 20:30 = 23:30 UTC
+crons = ["30 11 * * *", "30 23 * * *"]
