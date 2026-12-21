@@ -1007,6 +1007,7 @@ window.addEventListener('pageshow',refreshDateReference);
 window.addEventListener('focus',refreshDateReference);
 let reminderSettingsLoaded=false;
 let reminderSettingsSaving=false;
+let lastSavedReminderSettings={morning:false,evening:false};
 
 async function loadReminderSettings(){
  const morning=$('morningReminder');
@@ -1022,6 +1023,7 @@ async function loadReminderSettings(){
   const settings=await SendaRemindersAPI.getReminder();
   morning.checked=Boolean(settings.morning_enabled);
   evening.checked=Boolean(settings.evening_enabled);
+  lastSavedReminderSettings={morning:morning.checked,evening:evening.checked};
   morning.disabled=false;
   evening.disabled=false;
   status.textContent='Preferências sincronizadas.';
@@ -1036,8 +1038,8 @@ async function saveReminderSettings(){
  const morning=$('morningReminder');
  const evening=$('eveningReminder');
  const status=$('reminderStatus');
- const previousMorning=!morning.checked;
- const previousEvening=!evening.checked;
+ const previousMorning=lastSavedReminderSettings.morning;
+ const previousEvening=lastSavedReminderSettings.evening;
  reminderSettingsSaving=true;
  morning.disabled=true;
  evening.disabled=true;
@@ -1046,6 +1048,7 @@ async function saveReminderSettings(){
   const saved=await SendaRemindersAPI.setReminders(morning.checked,evening.checked);
   morning.checked=Boolean(saved.morning_enabled);
   evening.checked=Boolean(saved.evening_enabled);
+  lastSavedReminderSettings={morning:morning.checked,evening:evening.checked};
   status.textContent='Preferências salvas.';
  }catch(error){
   morning.checked=previousMorning;
