@@ -999,8 +999,9 @@ $('habitForm').addEventListener('submit',e=>{
  else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
  persistState();closeModal();renderToday();renderHabits();
 });
-function deleteCurrentHabit(){if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')}
-$('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Excluir hábito?','O hábito '+(h?.name||'selecionado')+' e todos os seus registros serão removidos. Esta ação não pode ser desfeita.','Excluir',deleteCurrentHabit)});
+function deleteCurrentHabit(){if(!editingId)return;const h=habits.find(x=>x.id===editingId);if(!h)return;h.active=false;h.archivedAt=dateKey(today);persistState();closeModal();renderToday();renderHabits();showToast('Hábito desativado')}
+$('deleteHabit').textContent='Desativar hábito';
+$('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Desativar hábito?','O hábito '+(h?.name||'selecionado')+' deixará de aparecer na rotina. Seus registros anteriores serão preservados.','Desativar',deleteCurrentHabit)});
 function clearHistory(){openConfirmation('Apagar registros e conquistas?','Todos os registros, pontos e conquistas serão apagados. Seus hábitos, metas e frequências serão preservados. Esta ação não pode ser desfeita.','Apagar registros',()=>{records={};unlockedAchievements=[];achievementUnlockedDates={};persistState().then(()=>{renderToday();renderEvolution();renderAchievements();showToast('Registros e conquistas apagados')})})}
 $('clearHistoryBtn').addEventListener('click',clearHistory);
 let confirmationTrigger=null;
