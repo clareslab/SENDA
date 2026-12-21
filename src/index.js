@@ -47,7 +47,7 @@ async function verifyTelegramInitData(initData, botToken, maxAgeSeconds = 86400)
   pairs.sort();
   const dataCheckString = pairs.join("\n");
 
-  const secretKey = await hmacSha256Raw(encoder.encode(botToken), "WebAppData");
+  const secretKey = await hmacSha256Raw(encoder.encode("WebAppData"), botToken);
   const computedSig = await hmacSha256Raw(secretKey, dataCheckString);
   const providedSig = hexToBytes(hash);
 
