@@ -209,6 +209,12 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 .settings-section{background:var(--surface);border:1px solid rgba(30,74,61,.07);border-radius:16px;padding:16px;margin:14px 0}
 .settings-section h2{font-size:14px;color:var(--pine);margin:0 0 7px}.settings-section p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
 .settings-section .settings-data-note{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px}
+.reminder-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.reminder-option:last-of-type{border-bottom:0}
+.reminder-option strong{display:block;color:var(--pine);font-size:12px}
+.reminder-option span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.reminder-option input{width:20px;height:20px;accent-color:var(--pine);flex:none}
+.reminder-status{margin-top:10px!important;font-size:11px!important;min-height:16px}
 .danger-btn{width:100%;border:1px solid rgba(163,76,53,.3);border-radius:13px;background:rgba(163,76,53,.06);color:#A34C35;padding:13px;font-size:12px;font-weight:800;margin-top:12px}
 .confirm-backdrop{z-index:40;align-items:center}
 .confirm-modal{width:min(100%,390px);background:var(--surface);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
@@ -293,6 +299,11 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
       isTelegram: () => Boolean(getInitData()),
       getReminder: () => request("GET"),
       setReminder: (reminderTime) => request("POST", { reminder_time: reminderTime }),
+      setReminders: (morningEnabled, eveningEnabled) =>
+        request("POST", {
+          morning_enabled: morningEnabled,
+          evening_enabled: eveningEnabled,
+        }),
       disableReminder: () => request("DELETE"),
     };
   })();
@@ -349,6 +360,19 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
     </section>
 
     <section class="view" id="view-settings">
+      <div class="settings-section">
+        <h2>Lembretes</h2>
+        <p>Escolha em quais horários deseja receber lembretes pelo Telegram.</p>
+        <label class="reminder-option" for="morningReminder">
+          <div><strong>Manhã · 08:30</strong><span>Lembrete diário pela manhã.</span></div>
+          <input id="morningReminder" type="checkbox" disabled>
+        </label>
+        <label class="reminder-option" for="eveningReminder">
+          <div><strong>Noite · 20:30</strong><span>Lembrete diário à noite.</span></div>
+          <input id="eveningReminder" type="checkbox" disabled>
+        </label>
+        <p class="reminder-status" id="reminderStatus" role="status" aria-live="polite">Carregando preferências...</p>
+      </div>
       <div class="settings-section"><h2>Histórico</h2><p>Apaga conclusões, pontuação e conquistas. Seus hábitos, metas e frequências serão mantidos.</p><button class="danger-btn" id="clearHistoryBtn" type="button">Apagar registros e conquistas</button></div>
       <div class="settings-section"><h2>Sobre o Ritmo</h2><p>Aplicativo de acompanhamento de hábitos. Seus dados são armazenados localmente neste dispositivo.</p></div>
     </section>
@@ -981,8 +1005,64 @@ function scheduleDateRefresh(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshDateReference()});
 window.addEventListener('pageshow',refreshDateReference);
 window.addEventListener('focus',refreshDateReference);
+let reminderSettingsLoaded=false;
+let reminderSettingsSaving=false;
+
+async function loadReminderSettings(){
+ const morning=$('morningReminder');
+ const evening=$('eveningReminder');
+ const status=$('reminderStatus');
+ if(!SendaRemindersAPI.isTelegram()){
+  morning.disabled=true;
+  evening.disabled=true;
+  status.textContent='Abra o SENDA pelo Telegram para configurar os lembretes.';
+  return;
+ }
+ try{
+  const settings=await SendaRemindersAPI.getReminder();
+  morning.checked=Boolean(settings.morning_enabled);
+  evening.checked=Boolean(settings.evening_enabled);
+  morning.disabled=false;
+  evening.disabled=false;
+  status.textContent='Preferências sincronizadas.';
+  reminderSettingsLoaded=true;
+ }catch(error){
+  status.textContent=error.message||'Não foi possível carregar os lembretes.';
+ }
+}
+
+async function saveReminderSettings(){
+ if(!reminderSettingsLoaded||reminderSettingsSaving)return;
+ const morning=$('morningReminder');
+ const evening=$('eveningReminder');
+ const status=$('reminderStatus');
+ const previousMorning=!morning.checked;
+ const previousEvening=!evening.checked;
+ reminderSettingsSaving=true;
+ morning.disabled=true;
+ evening.disabled=true;
+ status.textContent='Salvando preferências...';
+ try{
+  const saved=await SendaRemindersAPI.setReminders(morning.checked,evening.checked);
+  morning.checked=Boolean(saved.morning_enabled);
+  evening.checked=Boolean(saved.evening_enabled);
+  status.textContent='Preferências salvas.';
+ }catch(error){
+  morning.checked=previousMorning;
+  evening.checked=previousEvening;
+  status.textContent=error.message||'Falha ao salvar as preferências.';
+ }finally{
+  reminderSettingsSaving=false;
+  morning.disabled=false;
+  evening.disabled=false;
+ }
+}
+$('morningReminder').addEventListener('change',saveReminderSettings);
+$('eveningReminder').addEventListener('change',saveReminderSettings);
+
 async function initializeApp(){
  await loadPersistentState();
+ await loadReminderSettings();
  refreshDateReference();
  updateAchievements();
  renderToday();renderEvolution();renderAchievements();persistState();
