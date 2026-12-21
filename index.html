@@ -17,52 +17,6 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 
-<script>
-  const SendaRemindersAPI = (() => {
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    function getInitData() {
-      return tg?.initData || "";
-    }
-
-    async function request(method, payload) {
-      const initData = getInitData();
-      if (!initData) {
-        throw new Error("Abra o aplicativo dentro do Telegram para gerir lembretes.");
-      }
-
-      const opts = {
-        method,
-        headers: {
-          "X-Telegram-Init-Data": initData,
-        },
-      };
-
-      if (payload !== undefined) {
-        opts.headers["Content-Type"] = "application/json";
-        opts.body = JSON.stringify(payload);
-      }
-
-      const res = await fetch("/api/reminder", opts);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Falha na comunicação com o servidor.");
-      }
-      return data;
-    }
-
-    return {
-      isTelegram: () => Boolean(getInitData()),
-      getReminder: () => request("GET"),
-      setReminder: (reminderTime) => request("POST", { reminder_time: reminderTime }),
-      disableReminder: () => request("DELETE"),
-    };
-  })();
-</script>
   
 body{margin:0;background:var(--sand);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}
@@ -297,6 +251,53 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.055em;color:var(--pine);marg
 }
 
 </style>
+<script>
+  const SendaRemindersAPI = (() => {
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function getInitData() {
+      return tg?.initData || "";
+    }
+
+    async function request(method, payload) {
+      const initData = getInitData();
+      if (!initData) {
+        throw new Error("Abra o aplicativo dentro do Telegram para gerir lembretes.");
+      }
+
+      const opts = {
+        method,
+        headers: {
+          "X-Telegram-Init-Data": initData,
+        },
+      };
+
+      if (payload !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(payload);
+      }
+
+      const res = await fetch("/api/reminder", opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Falha na comunicação com o servidor.");
+      }
+      return data;
+    }
+
+    return {
+      isTelegram: () => Boolean(getInitData()),
+      getReminder: () => request("GET"),
+      setReminder: (reminderTime) => request("POST", { reminder_time: reminderTime }),
+      disableReminder: () => request("DELETE"),
+    };
+  })();
+</script>
+
 </head>
 <body>
 <script>
