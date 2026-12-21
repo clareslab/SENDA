@@ -997,7 +997,7 @@ $('habitForm').addEventListener('submit',e=>{
    Object.assign(habits.find(h=>h.id===editingId),data);showToast('Hábito atualizado')
   }
  else{const id=Math.max(0,...habits.map(h=>h.id))+1;habits.push({id,...data});showToast('Hábito adicionado')}
- persistState();closeModal();renderToday();
+ persistState();closeModal();renderToday();renderHabits();
 });
 function deleteCurrentHabit(){if(!editingId)return;habits=habits.filter(h=>h.id!==editingId);Object.keys(records).forEach(k=>{delete records[k][editingId];if(!Object.keys(records[k]).length)delete records[k]});persistState();closeModal();renderToday();showToast('Hábito excluído')}
 $('deleteHabit').addEventListener('click',()=>{if(!editingId)return;const h=habits.find(x=>x.id===editingId);openConfirmation('Excluir hábito?','O hábito '+(h?.name||'selecionado')+' e todos os seus registros serão removidos. Esta ação não pode ser desfeita.','Excluir',deleteCurrentHabit)});
