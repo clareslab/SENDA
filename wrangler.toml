@@ -2,6 +2,9 @@ name = "senda"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
 
+[vars]
+TELEGRAM_ADMIN_USER_ID = "1848439917"
+
 [assets]
 directory = "."
 binding = "ASSETS"
